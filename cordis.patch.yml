@@ -1,0 +1,5 @@
+- insert:
+  - id: dsh-lingyu-bot
+    name: 'dsh-lingyu-bot'
+  - id: settings-remote
+    name: 'dsh-lingyu-bot/settings-remote'

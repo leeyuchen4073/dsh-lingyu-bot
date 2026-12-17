@@ -37,7 +37,6 @@ GitHub Release 压缩包：
 dsh plugin --profile <profile> add ./dsh-lingyu-bot-0.2.0.tgz
 ```
 
-下载地址：https://github.com/leeyuchen4073/dsh-lingyu-bot/releases/download/v0.2.0/dsh-lingyu-bot-0.2.0.tgz
 
 装完在设置页填连接地址、botQQ、管理员 QQ 等；收录进插件市场后，也能从市场里搜到并一键装。
 

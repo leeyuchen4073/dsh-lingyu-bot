@@ -31,12 +31,6 @@ dsh plugin --profile <profile> add dsh-lingyu-bot
 ```
 
 
-GitHub Release 压缩包：
-
-```sh
-dsh plugin --profile <profile> add ./dsh-lingyu-bot-0.2.0.tgz
-```
-
 
 装完在设置页填连接地址、botQQ、管理员 QQ 等；收录进插件市场后，也能从市场里搜到并一键装。
 

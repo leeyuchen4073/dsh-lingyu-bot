@@ -24,10 +24,10 @@ GitHub main（默认跟最新版；想固定版本，加提交号 `#<commit>`）
 dsh plugin --profile <profile> add github:leeyuchen4073/dsh-lingyu-bot
 ```
 
-npm（当前 0.2.0）：
+npm（当前 0.2.0；想固定版本可加 `@0.2.0`）：
 
 ```sh
-dsh plugin --profile <profile> add dsh-lingyu-bot@0.2.0
+dsh plugin --profile <profile> add dsh-lingyu-bot
 ```
 
 本地目录：

@@ -1,8 +1,4 @@
-/**
- * bridge：模块构造与跨模块事件路由（策略、清洗、命令、工具、诊断都在各自模块，这里不做业务判断）。
- * 接线：连接事件 → inbound（trace/录制包裹）；session/event → turn（+输入状态）；inbound 命令/问答/卡片 → actions；
- * trace/注入守卫/参考号 → host 原语。唯一装配点；index 另负责 config、连接、media/asr、host/actions 的具体构造与启停顺序。
- */
+/** bridge：模块构造与跨模块事件路由（连接→inbound/turn、命令/问答/卡片→actions、trace/注入/参考号→host）；唯一装配点。 */
 import type { Context } from '@deepseek-ai/cordis';
 import type { ModelSelection } from '@deepseek-ai/dsh-agent';
 import type { Session } from '@deepseek-ai/dsh-session';
@@ -51,8 +47,6 @@ export interface BridgeActions {
     }): Promise<boolean>;
     relayCards(chatId: ChatId, content: readonly unknown[]): void;
     forgetChat(chatId: ChatId): void;
-    /** 提示词命令清单（可选；缺省用 chat 内置 19 条清单）。 */
-    commands?: readonly string[];
     /** 设置热应用：让 actions 侧刷新中继开关/回执文案（可选）；返回值告知 scope 是否需要重装。 */
     applyConfig?(config: Config): {
         scopeChanged: boolean;
@@ -207,10 +201,7 @@ export declare class ChatBridge {
     }): Promise<void>;
     /** 重连/启动回补（水位与防重都在 inbound）。 */
     replayMissed(): Promise<number>;
-    /**
-     * 宿主删除会话后的清理：registry 用 sessionPersistence.stat 确认日志已不在才清映射/绑定/可切回/退休，
-     * 再对被清绑定的 chat 清 chat-tails（覆盖活绑定与 mapping-only）。不改 reply-mid/seen/去重/workspace。
-     */
+    /** 宿主删除会话后的清理：日志已不在才清映射/绑定/可切回/退休，并清对应 chat-tails（覆盖活绑定与 mapping-only）。 */
     handleSessionRemoved(sessionId: string): Promise<{
         cleaned: boolean;
         currentChats: ChatId[];
@@ -240,8 +231,5 @@ export interface ReplayFactoryOptions {
     policy: ChatPolicy;
     log?: SessionLog;
 }
-/**
- * 离线回放用的隔离管线：假 agent / 假连接（写操作计数并 dry-run），真实 inbound→turn→outbound；
- * 不接 actions（命令只记已处理）、不落录制；trace 走传入 sink。
- */
+/** 离线回放管线：假 agent/连接（写操作 dry-run），真实 inbound→turn→outbound；不接 actions、不落录制。 */
 export declare function createReplayPipelineFactory(base: ReplayFactoryOptions): (options: ReplayPipelineOptions) => Promise<ReplayPipeline>;

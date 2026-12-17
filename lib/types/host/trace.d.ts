@@ -35,7 +35,6 @@ export declare const TRACE_STAGES: {
     readonly interaction: "问答与审批";
     readonly startup: "启动";
 };
-export type TraceStage = keyof typeof TRACE_STAGES;
 export declare const TRACE_REASONS: {
     readonly inboundReceived: "收到消息";
     readonly inboundStopping: "插件停止中，消息丢弃";
@@ -74,7 +73,6 @@ export interface TraceEvent {
     ms?: number;
     data?: Record<string, unknown>;
 }
-/** 一条入站消息的追踪身份；跨 await 由 runWithTrace 携带，经 msg 段落盘前可读 currentTrace()。 */
 export interface TraceScope {
     readonly traceId: string;
     readonly chatId: string;
@@ -82,16 +80,9 @@ export interface TraceScope {
 }
 export declare function runWithTrace<T>(scope: TraceScope | undefined, fn: () => T): T;
 export declare function currentTrace(): TraceScope | undefined;
-export interface TraceEmitInput {
-    traceId: string;
-    stage: string;
+export type TraceEmitInput = Omit<TraceEvent, 'v' | 'ts' | 'ok'> & {
     ok?: boolean;
-    reason?: string;
-    chatId?: string;
-    messageId?: string;
-    ms?: number;
-    data?: Record<string, unknown>;
-}
+};
 export interface TraceSinkOptions {
     dir?: string;
     enabled?: boolean;
@@ -114,17 +105,15 @@ export declare class TraceSink {
     private readonly queue;
     private readonly causes;
     private writeChain;
-    private dirEnsured;
     private lastWriteWarnAt;
     private readonly stats;
+    private readonly writer;
     constructor(options?: TraceSinkOptions);
     now(): number;
     scope(traceId: string, chatId: string, messageId?: string): TraceScope;
     emit(input: TraceEmitInput): TraceEvent | null;
     flush(): Promise<void>;
     private drain;
-    private fileAtCap;
-    private rotate;
     getStats(): {
         written: number;
         dropped: number;

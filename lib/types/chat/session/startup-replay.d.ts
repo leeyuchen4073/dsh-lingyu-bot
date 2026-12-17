@@ -12,7 +12,6 @@ export interface SeenChatStoreOptions {
     now?: () => number;
     saveDebounceMs?: number;
 }
-/** 每 chat 最近一次见到的消息时间（event.time）；水位长期保留，最多 50 个 chat；防抖落盘。 */
 export declare class SeenChatStore {
     private readonly stateDir;
     private readonly log;
@@ -25,27 +24,22 @@ export declare class SeenChatStore {
     private dirty;
     constructor(options: SeenChatStoreOptions);
     get path(): string;
-    /** 读盘（非法条目丢掉）；可重复调用（共享同一次读盘），与 load 前的 note 按较大值合并。 */
     load(): Promise<void>;
-    /** 推进水位；只前进不后退（乱序/重放不会把水位拉回去）。 */
     note(chatId: ChatId, at?: number): void;
     entries(): ReadonlyArray<readonly [ChatId, number]>;
+    private setIfNewer;
     flush(): Promise<void>;
     stop(): Promise<void>;
     private prune;
 }
-/** 正常入站与回补共用：按 event.time 推进水位；时间缺失/非法才退回当前时间。 */
 export declare function noteSeen(store: SeenChatStore, event: Pick<MessageEvent, 'target' | 'time'>, now?: number): void;
 export interface ReplayOptions {
     seen: SeenChatStore;
     selfId: string;
-    /** onebot 原始动作调用（get_group_msg_history / get_friend_msg_history）；权限与连接由调用方管。 */
     call: (action: string, params: Record<string, unknown>) => Promise<unknown>;
-    /** 回补出的归一化消息；调用方负责投进入站（fire-and-forget 时自行 catch）。 */
     dispatch: (event: MessageEvent) => void;
     now?: number;
     log?: SessionLog;
     maxMessages?: number;
 }
-/** 连接恢复后看最近 30s 窗口：只补水位之后、窗口之内、非自己发的消息，每会话最多 20 条。 */
 export declare function replayMissedMessages(options: ReplayOptions): Promise<number>;

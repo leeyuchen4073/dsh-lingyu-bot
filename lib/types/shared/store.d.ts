@@ -1,5 +1,5 @@
 /** 同目录唯一临时文件写完再 rename：崩溃不会留下半截 JSON；失败清临时文件。 */
-export declare function atomicWriteText(file: string, text: string): Promise<void>;
+export declare function atomicWriteText(file: string, text: string, mode?: number): Promise<void>;
 export declare function atomicWriteJson(file: string, value: unknown): Promise<void>;
 /** 区分缺文件（正常的首次启动）/ 内容损坏（隔离或降级）/ 其它 I/O 错误（只告警）。 */
 export type JsonReadResult = {
@@ -22,6 +22,7 @@ export declare class DebouncedTask {
         unref?: boolean;
     });
     get pending(): boolean;
+    private clearTimer;
     schedule(): void;
     flush(): Promise<void>;
     cancel(): void;

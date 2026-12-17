@@ -1,9 +1,4 @@
-/**
- * actions 装配出口（bridge 只调 createActions）：
- * commandCatalog/onCommand、interceptQuestionAnswer/interceptApprovalAnswer 接 InboundPipeline；relayCards 接 TurnRunner；
- * installAgentScope(agentCtx, chatId) 放进 bridge.installChannelScope（14 个 qq_* + ask_user_question + 问答/审批 waterfall）；
- * forgetChat 接 registry.onChatRemoved；napcatWarnings 是启动期 NapCat 配置告警。actions 不 import host。
- */
+/** actions 装配出口：命令/模板/工具/审批接线。 */
 import type { Context } from '@deepseek-ai/cordis';
 import type { MessageEvent } from '../onebot/types.js';
 import type { ChannelScopeCleanup, ChatId, ChatRegistry, ChatTails, CommandCatalogLike, InboundCommand, OutboundBlock, SessionLog, TurnBlock, UserRole } from '../chat/index.js';

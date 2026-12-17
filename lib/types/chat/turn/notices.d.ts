@@ -1,4 +1,3 @@
-/** 回合层通知文案（config.notices + 默认文案；false/空串 = 不发，true/缺省 = 默认，非空 string = 自定义）。 */
 export type NoticeSetting = boolean | string;
 export interface NoticeTexts {
     steerAccepted?: NoticeSetting;

@@ -13,13 +13,11 @@ export interface TailEntry {
     turn: number;
     from?: string;
 }
-/** 只留人读的原话：剥 tag（<msg>/<user_message>）与 plain（抬头+缩进）信封及可信元数据前缀，两种格式都认。 */
 export declare function normalizeTailText(text: string): string;
 export declare function buildGreetingPrompt(tail: readonly TailEntry[]): string;
 export interface ChatTailsOptions {
     stateDir: string;
     log?: SessionLog;
-    /** config.chatTailsMaxMessages：1–50，默认 8 */
     maxMessages?: number;
     saveDebounceMs?: number;
     now?: () => number;
@@ -34,17 +32,15 @@ export declare class ChatTails {
     private cache;
     private loading;
     private readonly pending;
-    private readonly turnAt;
-    private readonly turnSeq;
+    private readonly turns;
     constructor(options: ChatTailsOptions);
     get path(): string;
     applyConfig(maxMessages: number | undefined): void;
-    /** 启动预热：提前读盘；加载完成前的 push 会先进队列，由 load 补进。 */
     preload(): void;
     read(chatId: ChatId): Promise<TailEntry[]>;
     private load;
-    /** 同一回合连着来的 assistant 输出并成一条（留最长的）；超上限淘汰最旧。 */
     push(chatId: ChatId, role: TailRole, text: string, from?: string): void;
+    private append;
     drop(chatId: ChatId): void;
     save(): Promise<void>;
     stop(): Promise<void>;

@@ -8,7 +8,6 @@ export interface NapcatApiConfig {
     fileRoots?: readonly string[];
 }
 export interface NapcatRules {
-    /** 缺省白名单且未配放行目录：工具说明与行为走固定 legacy 文案。 */
     legacy: boolean;
     all: boolean;
     allow: string[];

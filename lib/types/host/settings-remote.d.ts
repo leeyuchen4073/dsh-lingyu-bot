@@ -28,7 +28,7 @@ export interface ClientFieldMeta extends SettingsFieldText {
     dividerBefore?: boolean;
     noDivider?: boolean;
     hideLabel?: boolean;
-    appliesOn?: 'restart' | 'newSession';
+    appliesOn?: 'newSession';
     standalone?: boolean;
     workspace?: boolean;
     range?: [number, number | null];
@@ -56,7 +56,6 @@ export interface SilentChatField {
     chatId: string;
     until: number;
 }
-/** 设置页渲染所需的全部元数据（由 config 单源生成，随 getSettings 下发）。 */
 export declare function settingsClientMeta(silentChats?: readonly SilentChatField[]): ClientSettingsMeta;
 export interface SettingsSnapshot {
     revision: number;
@@ -69,24 +68,16 @@ export interface SettingsSnapshot {
     groups: Record<string, string[]>;
     effect: typeof REMOTE_EFFECT;
     meta: ClientSettingsMeta;
-    /** 正在运行回合的 chatId 列表；仅用于设置页警告（保存/重启仍可继续，但会打断这些回合）。 */
     activeTurns: string[];
     accessibilityVerdict?: string;
 }
 export interface SettingsDeps {
-    /** 仅用于快照 activeTurns 警告；不参与保存/重启判定。 */
     activeTurns?: () => readonly string[];
     workspaceRegistry?: WorkspaceRegistryLike;
-    /**
-     * 宿主/插件上下文的最小读取面：用于看 lingyuBot 服务是否在线，从而计算 entryActive。
-     * 不传 ctx（独立调用/无宿主）时 entryActive 视为 true，不误报未激活。
-     */
     ctx?: {
         get(key: string): unknown;
     };
-    /** 显式覆盖 entryActive（优先于 ctx 探测；测试或特殊挂载可用）。 */
     entryActive?: boolean;
-    /** 设置页只读展示：私聊/群聊免打扰的截止时间（毫秒时间戳，来自会话运行时，不是配置键）。 */
     silentChats?: () => SilentChatField[];
 }
 export interface WorkspaceSummary {
@@ -113,10 +104,6 @@ export declare function updateSettings(patch: unknown, expectedRevision?: number
 export declare function applyAndroidAccessibility(enabled: boolean, service?: string): Promise<AccessibilityVerdict>;
 export declare function getAccessibilityState(service?: string): Promise<AccessibilityState>;
 export declare function listWorkspaces(registry: WorkspaceRegistryLike | undefined): WorkspaceListResult;
-/**
- * 重启：最傻的方式——整 App 重启（am start -S），前后端一起刷新，几秒回来。
- * 拿不到 su／执行失败（非 Android 或没 root）时退回 SIGTERM 让 App 自己把宿主拉回。
- */
 export declare function restartHost(): {
     restarting: boolean;
 };
@@ -130,7 +117,6 @@ export declare function createSettingsMethods(deps?: SettingsDeps, store?: Setti
     };
 };
 declare const BaseService: new (ctx: Context, name: string) => object;
-/** 默认导出的 cordis 服务类：`settings-remote` 行自注册；方法名/参数名与 client 侧 wire 名一致。 */
 declare class LingyuSettingsService extends BaseService {
     static inject: string[];
     private readonly ownerCtx;

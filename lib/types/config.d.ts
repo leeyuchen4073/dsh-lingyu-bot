@@ -29,8 +29,6 @@ export interface Config {
     bystanderTopics: string[];
     bystanderCooldownMinutes: number;
     bystanderDailyLimit: number;
-    dmPolicy: 'open' | 'allowlist';
-    groupPolicy: 'open' | 'allowlist';
     allowFrom: string[];
     groupAllowFrom: string[];
     adminUsers: string[];
@@ -60,7 +58,6 @@ export interface Config {
     bubbleGapMinMs: number;
     bubbleGapMaxMs: number;
     rateLimitPerMinute: number;
-    restrictedMemberPrefix: boolean;
     sensitivePatterns: string[];
     napcatApiAllow: string[];
     napcatApiFileRoots: string[];
@@ -84,11 +81,8 @@ export interface Config {
     initiativeEnabled: boolean;
     initiativeFollowPrivate: boolean;
     initiativeChatIds: string;
-    initiativeIntervalMinutes: number;
     initiativeCooldownMinMinutes: number;
     initiativeCooldownMaxMinutes: number;
-    initiativeSkipAfterChatMinutes: number;
-    initiativeSkipAfterChatJitter: number;
     initiativeQuietStart: number;
     initiativeQuietEnd: number;
     initiativeText: string;
@@ -105,9 +99,6 @@ export interface Config {
     approvalRelayEnabled: boolean;
     workspacePath: string;
     groupWorkspacePath: string;
-    startupResumeEnabled: boolean;
-    forceSessionId: string;
-    forceSessionEnabled: boolean;
     dmPromptFile: string;
     groupPromptFile: string;
     memoryFilesEnabled: boolean;
@@ -115,7 +106,6 @@ export interface Config {
     chatTailsEnabled: boolean;
     chatTailsMaxMessages: number;
     newSessionGreeting: boolean;
-    firstMessageAsUser: boolean;
     titleSyncEnabled: boolean;
     inboundFileMaxBytes: number;
     chatIdleEvictDays: number;
@@ -150,7 +140,6 @@ export declare function resolveStateDir(raw: string): string;
 export declare function dshHome(): string;
 /** 反向 WS 默认监听地址（与旧默认 host 127.0.0.1 + port 8643 等价）。 */
 export declare const DEFAULT_REVERSE_URL = "ws://127.0.0.1:8643";
-export declare const Config: Z<Config>;
 /** 校验反向 WS 监听地址；合法返回 undefined，非法返回中文原因（不抛错）。 */
 export declare function reverseListenUrlError(raw: unknown): string | undefined;
 /** 解析反向 WS 监听 host/port；无效（含空串/非字符串）回退默认 127.0.0.1:8643，永不抛错。 */
@@ -171,6 +160,8 @@ export interface SettingsFieldText {
 }
 export interface SettingsFieldUi extends SettingsFieldText {
     label: string;
+    /** 仅喂给宿主 Config schema 的 description；UI 不显示 */
+    desc?: string;
     showIf?: {
         key: string;
         value: string | boolean | readonly (string | boolean)[];
@@ -185,7 +176,7 @@ export interface SettingsFieldUi extends SettingsFieldText {
     standalone?: boolean;
     workspace?: boolean;
     /** 生效时机徽标：改动后与已保存值不同时显示；缺省不设 */
-    appliesOn?: 'restart' | 'newSession';
+    appliesOn?: 'newSession';
     /** 显式校验范围；缺省时数值字段取 schema 的 min/max，再无则 ≥0 */
     range?: readonly [number, number?];
     en?: SettingsFieldText;
@@ -221,6 +212,7 @@ export interface SettingsNoticeMeta {
 }
 export declare const SETTINGS_GROUPS: readonly SettingsGroupMeta[];
 export declare const SETTINGS_FIELDS: Readonly<Record<string, SettingsFieldUi>>;
+export declare const Config: Z<Config>;
 export declare const SETTINGS_NOTICES: readonly SettingsNoticeMeta[];
 export type SettingsFieldKind = 'enum' | 'number' | 'boolean' | 'string' | 'stringArray' | 'object';
 /** 可经 remote 读写的键 = Config schema 的全部键（新增键不会漏；设置页只渲染分组里列出的字段）。 */

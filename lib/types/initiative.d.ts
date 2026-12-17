@@ -11,7 +11,7 @@ export interface InitiativeDeps {
     now?: () => number;
     random?: () => number;
 }
-export declare const INITIATIVE_TAG = "\u5FF5\u5934";
+export declare const INITIATIVE_TAG = "\u5524\u9192";
 export declare const INITIATIVE_AUTO_WAKE = "\u8FD9\u662F\u63D2\u4EF6\u7684\u81EA\u52A8\u5524\u9192\uFF0C\u6CA1\u6709\u5177\u4F53\u7684\u4E8B\uFF1B\u4F60\u60F3\u8BF4\u4EC0\u4E48\u3001\u505A\u4EC0\u4E48\uFF0C\u81EA\u5DF1\u5B9A\u3002";
 export declare const INITIATIVE_LOG_FILE = "initiative-log.jsonl";
 export interface InitiativeLogEntry {
@@ -33,24 +33,23 @@ export declare class InitiativeScheduler {
     private running;
     private started;
     private lastEnabled;
-    private lastIntervalMinutes;
     private lastCooldownKey;
-    /** 下次允许主动开口的时刻（毫秒）；每次成功搭话后在 [min,max] 里重新随机。 */
-    private nextAt;
+    /** 上次成功开口的时刻（毫秒）。 */
+    private lastOpenAt;
+    /** 本次开口间隔（毫秒）：每次成功开口后在 [最短,最长] 里随机抽一次。 */
+    private intervalMs;
     private readonly now;
     private readonly random;
     constructor(deps: InitiativeDeps);
     start(): void;
     stop(): void;
-    /** 配置热更新：开关/间隔/冷却范围变了就重排定时器；刚打开或冷却范围改了时重新抽一次。 */
+    /** 配置热更新：开关/开口间隔范围变了就重排定时器；刚打开或范围改了时重新抽一次。 */
     applyConfig(): void;
-    private intervalMinutes;
     private cooldownBounds;
     private cooldownKey;
     private cooldownMs;
     private scheduleAfter;
     private resetTimer;
-    private scheduleRetry;
     /** 候选 chat：跟随管理员私聊（只挑已有会话的）+ 手动 id（群聊只能从这来）。 */
     private candidates;
     private appendLog;

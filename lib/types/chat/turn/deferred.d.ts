@@ -35,7 +35,6 @@ export interface DeferredTurnReason {
     };
 }
 export interface DeferredContext {
-    /** 补发/超时提示都经 runner 的 sendReply（内部走 OutboundBlock）；补发用 queuable:false，不进出站离线队列。 */
     sendReply(chatId: ChatId, text: string, options?: {
         bubbles?: boolean;
         queuable?: boolean;
@@ -53,10 +52,8 @@ export interface DeferredOptions {
     now?(): number;
     schedule?(fn: () => void, ms: number): unknown;
     cancel?(handle: unknown): void;
-    /** 测试注入：退避等待（默认 setTimeout unref）；生产不传。 */
     sleep?(ms: number): Promise<void>;
 }
-/** 明确失败（断连 / 网关拒绝 / 普通异常）可重试；动作超时等「可能已送达」的算不确定（不自动重试）。 */
 export declare function classifySendError(error: unknown): 'retryable' | 'uncertain';
 export declare function buildDeferredText(entry: DeferredEntry, reason: DeferredTurnReason | undefined): string;
 export declare class DeferredDelivery {
@@ -71,14 +68,11 @@ export declare class DeferredDelivery {
     private saveChain;
     constructor(ctx: DeferredContext, options?: DeferredOptions);
     private log;
+    private finish;
     private trace;
-    /** turn/start：按超时阈值起静默计时（已登记 pending 的会话不重置）。 */
     onTurnStart(chatId: ChatId, sessionId: string): void;
-    /** 收到模型输出：pending 期间只捕获最终文字（返回 true 让 runner 不再走 interim）；否则重置静默窗口。 */
     onAssistantMessage(chatId: ChatId, sessionId: string, message: DeferredAssistantMessage): boolean;
-    /** turn/end：pending 条目开始补发（返回 true = 已接管，runner 不再发错误/拦截提示）；终态/无条目返回 false。 */
-    onTurnEnd(chatId: ChatId, sessionId: string, reason: DeferredTurnReason | undefined, ref?: string): boolean;
-    /** /stop：只终止该聊天 pending 条目的跟踪与计时（其他 chat 不受影响）。 */
+    onTurnEnd(sessionId: string, reason: DeferredTurnReason | undefined, ref?: string): boolean;
     cancelChat(chatId: ChatId): void;
     stopAll(): void;
     snapshot(): DeferredEntry[];
@@ -88,8 +82,6 @@ export declare class DeferredDelivery {
     private deliverWithRetry;
     private prune;
     private registryPath;
-    /** 原子写注册表（JSONL；空表写空文件）；写失败只 warn。 */
     save(): Promise<void>;
-    /** 启动恢复：坏行跳过、超龄 pending 自动终止；文件缺失 = 全新启动；恢复后落盘一次。 */
     loadPersisted(): Promise<void>;
 }

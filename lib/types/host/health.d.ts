@@ -54,11 +54,8 @@ export interface HealthDeps {
     triggerRef?: string;
     log(level: 'info' | 'warn', message: string): void;
 }
-/** 插件版本（package.json）；读不到返回 undefined。 */
 export declare function pluginVersion(): string | undefined;
-/** 源码短 commit（仅开发/仓库内可用；发布包读不到返回 undefined）。 */
 export declare function pluginCommit(): string | undefined;
-/** 诊断包脱敏用：把配置里所有密钥键的非空字符串值收出来（导出时逐个抹掉，正则只兜底）。 */
 export declare function collectConfigSecrets(config: Record<string, unknown>): string[];
 export declare function redactSnapshot(config: Record<string, unknown>): Record<string, unknown>;
 export declare function scrubSecrets(text: string, secrets: readonly string[]): string;

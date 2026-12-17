@@ -24,7 +24,7 @@ GitHub main（默认跟最新版；想固定版本，加提交号 `#<commit>`）
 dsh plugin --profile <profile> add github:leeyuchen4073/dsh-lingyu-bot
 ```
 
-npm（当前 0.2.0；想固定版本可加 `@0.2.0`）：
+npm（当前 0.2.1；想固定版本可加 `@0.2.1`）：
 
 ```sh
 dsh plugin --profile <profile> add dsh-lingyu-bot
@@ -67,24 +67,14 @@ dsh plugin --profile <profile> add dsh-lingyu-bot
 
 ## 设置页（7 个板块）
 
-改完要重启插件或新建会话才生效的项，改动后（和已保存值不同时）会显示「重启生效」/「新会话生效」徽标；保存或改回去就消失，其余大多数保存即生效。
+改完要新建会话才生效的项，改动后（和已保存值不同时）会显示「新会话生效」徽标；保存或改回去就消失，其余大多数保存即生效。
 
 | 板块 | 功能 |
 | --- | --- |
 | <strong style="white-space:nowrap">连接</strong> | OneBot 连接方式（正向 WS / 反向 WS）、地址和 AccessToken；NapCat 扩展 API 的放行动作、本机文件目录、内网地址放行。 |
-| <strong style="white-space:nowrap">通用</strong> | 主动开口全套；机器人 QQ、管理员；私聊记忆和提示词 / 记忆文件；提问卡、审批卡转发；首条按 User 注入、会话标题同步。 |
-| <strong style="white-space:nowrap">会话</strong> | 启动恢复会话、强制会话 ID、新会话问候 / 聊天续接、智能体预设、工作区路径、空闲淘汰、消息格式。 |
+| <strong style="white-space:nowrap">通用</strong> | 主动开口全套；机器人 QQ、管理员；私聊记忆和提示词 / 记忆文件；提问卡、审批卡转发；会话标题同步。 |
+| <strong style="white-space:nowrap">会话</strong> | 新会话问候 / 聊天续接、智能体预设、工作区路径、空闲淘汰、消息格式。 |
 | <strong style="white-space:nowrap">权限</strong> | 私聊 / 群聊白名单；@ 触发、唤醒词、旁听插话、被引用 / @全体唤醒、戳一戳、@ 表情回执；非管理员受限前缀；工具调用权限。 |
 | <strong style="white-space:nowrap">行为</strong> | 分条气泡与分段间隔、连发合并、消息频率上限、超时与入站排队、出站清洗和敏感词、中间消息与撤回、宿主轮静默、未知命令处理等。 |
 | <strong style="white-space:nowrap">媒体</strong> | 自定义素材目录、GIF 分帧、语音转写引擎 / 模型、长文转图片卡片与字体、各类媒体大小上限。 |
 | <strong style="white-space:nowrap">诊断</strong> | 无障碍服务、动作审计、决策 trace、入站事件录制与脱敏、事件注入（仅调试，含 dry-run）、日志级别。 |
-
-## 聊天记录搜索
-
-插件在每个会话自己的目录里留一份本地聊天记录：`~/.dsh/lingyu-bot/history/private-<QQ号>.jsonl`、`group-<群号>.jsonl`（超过 4MB 轮转；只保留最近 7 天，过期记录在启动和写入时自动清理）。只记 QQ 消息本身（文件名已带会话账号，行内不再重复 chatId，私聊也不再重复对方 QQ），图片/语音/文件只存标签，不记提示词和工具调用；入站消息放行后即记（含群里没 @ 的、静音时收到的和戳一戳），出站消息发送成功后记，斜杠命令和注入消息不记。
-
-用 `qq_history_search`（`keyword`、`sender`、`from`、`to`、`chat_id`、`limit`、`offset`）按关键词、发送者和时间范围搜当前会话；不给条件时列出最近的消息。关键词空格分隔多个词要全部命中，不区分大小写，也会匹配昵称和 QQ；`sender` 按 QQ 精确或昵称包含筛；`from`/`to` 按本机时区、含起止点（只写日期表示当天起/当天结束），可省略关键词；管理员可传 `chat_id` 跨会话，成员只能搜当前会话；返回从新到旧，带 `more` 可翻页。私聊显示 `[时间] 正文`，群聊显示 `[时间] 昵称(QQ)：正文`，我发的显示机器人 QQ 昵称（取不到时回落 `我`）。
-
-## 主动开口
-
-隔一阵自己醒一次，不用谁先说话。到点后从候选（跟随的管理员私聊 + 手动目标）里挑一个没在忙、没刚聊过、也不在安静时段的 chat，往会话里塞一句 `<念头>` 叫醒它。塞的话默认是「这是插件的自动唤醒，没有具体的事；你想说什么、做什么，自己定。」；设置里也可以自己填。醒一次后进入随机冷却。

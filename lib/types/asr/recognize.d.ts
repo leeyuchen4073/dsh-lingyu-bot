@@ -12,10 +12,7 @@ export interface TranscriberOptions {
     modelCpp?: string;
     /** 单次转写超时（毫秒）；<=0 用 60s 默认。 */
     timeoutMs: number;
-    /**
-     * dsh 引擎用：按名读取宿主可选服务 speechToText（实验性语音转写插件）。每次调用实时读取，
-     * 服务未安装 / 未启用时返回 undefined（读取抛错也按不可用处理）；不能写成 Cordis inject，否则可选服务会变硬依赖。
-     */
+    /** 实时读取宿主可选 speechToText（未装/未启用/读取抛错都 undefined）；不能写成 Cordis inject，否则变硬依赖。 */
     getSpeechToText?: () => SpeechToTextLike | undefined;
 }
 /** 宿主 speechToText 服务的最小结构类型：只声明用到的成员，不 import 宿主包。 */
@@ -43,10 +40,7 @@ export interface SpeechToTextLike {
     };
     prepare(providerId?: string): unknown;
 }
-/**
- * 识别服务：一个实例一条串行队列（并发语音不能同时拉起多个 CPU 密集的 whisper 进程）。
- * 单次失败只影响自己，队列继续接收后续语音。
- */
+/** 识别服务：一个实例一条串行队列（并发语音不并行拉起 whisper）；单次失败只影响自己。 */
 export declare class Transcriber {
     private options;
     private queue;

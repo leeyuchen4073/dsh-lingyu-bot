@@ -1,27 +1,19 @@
-/**
- * chat 会话块公共出口（类型与接线顺序见 types.ts / 各 session 文件头）。
- * 已实现：ChatPolicy（身份/权限/策略）、ChatRegistry（映射与生命周期 + 写锁，agents.get 优先）、ChatTails（续接尾巴）、
- * ChatTitles（firstMessageAsUser claim + 标题同步）、SeenChatStore + noteSeen + replayMissedMessages（启动回补）、
- * 平台提示词 + 提示词/记忆文件（PromptLoader / buildPromptSection）、出站块 OutboundPipeline + reply-mid（短号账本）。
- * 回合块 TurnRunner（并行事件/中间消息/超时补发/问答审批等待）。扩展点：InboundBlock、installChannelScope、AgentEventSource。
- * 使用方：bridge 装配并接四块与宿主事件；inbound 用策略准入 + 回补 + reply-mid.record + TurnRunner.dispatch；
- * actions 用 policy.isAdmin + registry.toolAccessForSession + outbound.sendSegments/sendForward/sendTexts；commands 按
- * SessionSwitchOutcome.reason 区分 busy/occupied/target-running/missing，预览失败调 registry.dropSwitchable 清 stale；
- * host 只读查询并用 outbound.sendText 发通知。chat 不 import actions，session 不 import 三块，出站不回头找入站。
- */
+/** chat 块公共出口。 */
 export type * from './types.js';
 export { ChatPolicy, createChatPolicy, classifyUserRole, dmAllowed, groupAllowed, describeError, sessionIdForChat, chatTargetOfSessionId } from './session/chat.js';
-export { ChatRegistry, ChatSessionError, isWriteLockError, isSessionMissingError, SESSION_OCCUPIED_NOTICE, resolveRecordedPreset, MAPPING_FILE, RETIRED_FILE, SWITCHABLE_FILE, SWITCHABLE_CAP, DEFAULT_ACQUIRE_TIMEOUT_MS, DEFAULT_ACQUIRE_INTERVAL_MS, OCCUPIED_NOTICE_INTERVAL_MS, DEFAULT_MAPPING_SAVE_DEBOUNCE_MS, } from './session/registry.js';
-export type { AgentHost, ChatSessionErrorCode, RegistryDeps, RegistryTiming } from './session/registry.js';
+export { ChatSessionError, isSessionMissingError, isWriteLockError } from './session/session-errors.js';
+export type { ChatSessionErrorCode } from './session/session-errors.js';
+export { ChatRegistry, SESSION_OCCUPIED_NOTICE, resolveRecordedPreset, MAPPING_FILE, RETIRED_FILE, SWITCHABLE_FILE, SWITCHABLE_CAP, DEFAULT_ACQUIRE_TIMEOUT_MS, DEFAULT_ACQUIRE_INTERVAL_MS, OCCUPIED_NOTICE_INTERVAL_MS, DEFAULT_MAPPING_SAVE_DEBOUNCE_MS, } from './session/registry.js';
+export type { AgentHost, RegistryDeps, RegistryTiming } from './session/registry.js';
 export { ChatTails, buildGreetingPrompt, normalizeTailText, TAILS_FILE, TAIL_MAX_MESSAGES, TAIL_MAX_MESSAGES_LIMIT, TAIL_TEXT_MAX, TAIL_SAVE_DEBOUNCE_MS, NEW_SESSION_GREETING_PROMPT, NEW_SESSION_GREETING_BARE, } from './session/chat-tails.js';
 export type { ChatTailsOptions, TailEntry, TailRole } from './session/chat-tails.js';
 export { ChatHistory, historyFilePath } from './session/chat-history.js';
 export type { ChatHistoryOptions, HistoryEntry, HistoryInput, HistoryRole, HistorySearchQuery, HistorySearchResult, } from './session/chat-history.js';
 export { SeenChatStore, noteSeen, replayMissedMessages, CHAT_SEEN_FILE, REPLAY_LOOKBACK_MS, REPLAY_MIN_AGE_MS, REPLAY_MAX_MESSAGES, SEEN_MAX_CHATS, SEEN_SAVE_DEBOUNCE_MS, } from './session/startup-replay.js';
 export type { ReplayOptions, SeenChatStoreOptions } from './session/startup-replay.js';
-export { ChatTitles, resolveSessionTitle, CHAT_CLAIMS_FILE, CLAIM_MAX_ENTRIES } from './session/title.js';
+export { ChatTitles, resolveSessionTitle } from './session/title.js';
 export type { ChatTitlesOptions } from './session/title.js';
-export { PROMPT_SECTION_NAME, PROMPT_SECTION_ORDER, MEMORY_FILE_MAX_BYTES, DEFAULT_SLASH_COMMANDS, PromptLoader, buildPlatformPrompt, buildPromptSection, expandHome, readMemoryFiles, stripPromptIndent, } from './session/prompt.js';
+export { PROMPT_SECTION_NAME, PROMPT_SECTION_ORDER, MEMORY_FILE_MAX_BYTES, PromptLoader, buildPlatformPrompt, buildPromptSection, expandHome, readMemoryFiles, stripPromptIndent, } from './session/prompt.js';
 export type { PlatformPromptConfig, PlatformPromptOptions, PromptBuildResult, PromptConfig, PromptFilesConfig, PromptSection, } from './session/prompt.js';
 export { TurnRunner } from './turn/runner.js';
 export type { TurnConfig, TurnDeps } from './turn/runner.js';

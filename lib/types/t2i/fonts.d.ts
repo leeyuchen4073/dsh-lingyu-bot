@@ -68,10 +68,7 @@ export declare class FontManager implements WidthSource {
     private judge;
     private init;
     private scanSystemFonts;
-    /**
-     * 兜底：从 Noto TTC 抽 SC face 再注册。优先内存注册（GlobalFonts.register(Buffer)）；旧版 addon
-     * 没有它时落临时文件，注册后立刻删除——不缓存临时字体，也不交给 media 的 TTL 清理。
-     */
+    /** 从 Noto TTC 抽 SC face 注册；旧版 addon 无 Buffer 注册时落临时文件，注册后立刻删（不缓存、不交给 media TTL）。 */
     private extractNotoScFace;
     private registerExtractedFace;
 }

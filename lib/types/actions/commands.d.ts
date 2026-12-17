@@ -6,6 +6,7 @@
 import type { Agent, ModelSelection } from '@deepseek-ai/dsh-agent';
 import type { SessionId } from '@deepseek-ai/dsh-session';
 import type { ChatId, ChatRegistry, ChatTails, CommandCatalogLike, InboundCommand, OutboundBlock, SessionLog, TurnBlock } from '../chat/index.js';
+export { isRealUserMessageSource, sessionPreviewFromEvents, shortSessionId, truncatePreview, SESSION_PREVIEW_MAX_CHARS } from './commands/session.js';
 import type { ActionMedia, ActionsConfig, OneBotApi } from './ports.js';
 export interface WorkspaceView {
     id: string;
@@ -105,10 +106,3 @@ export interface CommandRouter {
 export declare function createCommandRouter(deps: CommandDeps): CommandRouter;
 export declare const SILENT_DEFAULT_MINUTES = 30;
 export declare const SILENT_MAX_MINUTES: number;
-export declare const SESSION_PREVIEW_MAX_CHARS = 40;
-export declare function isRealUserMessageSource(source: {
-    kind?: string;
-} | undefined): boolean;
-export declare function truncatePreview(text: string, maxLength: number): string;
-export declare function sessionPreviewFromEvents(events: readonly SessionPreviewEvent[], maxLength?: number): string;
-export declare function shortSessionId(id: string): string;

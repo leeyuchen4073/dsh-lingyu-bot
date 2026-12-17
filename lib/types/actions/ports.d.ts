@@ -1,7 +1,4 @@
-/**
- * actions 端口类型：bridge / host 注入的窄接口（actions 不 import host）。
- * OneBotApi / ActionMedia 由 OneBotConnection / MediaStore 结构兼容直接传入。
- */
+/** actions 配置与宿主接口类型。 */
 import type { Config } from '../config.js';
 import type { HashResolver, MediaRef, ResolvedMedia } from '../media/index.js';
 /** actions 读取的配置子集（完整 Config 可直接传入）。 */

@@ -1,17 +1,9 @@
-/**
- * 会话映射与生命周期：chat ↔ DSH agent、创建/恢复/切换/退休、持久化、空闲淘汰。
- * 写锁：agents.get 优先（空闲接管/运行中只绑定待 idle 补装）；查不到才 resume，撞写锁等 agent/created
- * 或短退避（默认 10s）；超时不 retire/pin/建临时会话、映射保留并限频提示；停插件只摘渠道不 dispose；
- * 启动用 agents.get/list 对账；映射写锁 per-chat，只覆盖 create/switch/reset/heal/evict。
- */
+/** 会话映射与生命周期：chat ↔ agent、创建/恢复/切换/退休、持久化、空闲淘汰；per-chat 写锁，停插件只摘渠道不 dispose agent。 */
 import type { Agent, AgentHandle, CreateAgentOptions, ModelSelection, ResumeAgentOptions } from '@deepseek-ai/dsh-agent';
 import type { Session, SessionId } from '@deepseek-ai/dsh-session';
 import type { AgentEventSource, AgentPresetsLike, ChatId, ChatSession, ChatSettings, ChatToolAccess, InstallChannelScope, RegistryConfig, SessionLog, SessionPersistenceLike, SessionSwitchOutcome, SwitchableSession, WorkspaceRegistryLike } from '../types.js';
 import type { ChatPolicy } from './chat.js';
-export declare const MAPPING_FILE = "chat-sessions.json";
-export declare const RETIRED_FILE = "retired-sessions.json";
-export declare const SWITCHABLE_FILE = "switchable-sessions.json";
-export declare const SWITCHABLE_CAP = 20;
+export { MAPPING_FILE, RETIRED_FILE, SWITCHABLE_FILE, SWITCHABLE_CAP } from './mapping-store.js';
 export declare const OCCUPIED_NOTICE_INTERVAL_MS: number;
 export declare const DEFAULT_ACQUIRE_TIMEOUT_MS = 10000;
 export declare const DEFAULT_ACQUIRE_INTERVAL_MS = 500;
@@ -23,16 +15,6 @@ export interface ForgetRemovedSessionResult {
     currentChats: ChatId[];
     changed: boolean;
 }
-export type ChatSessionErrorCode = 'occupied' | 'busy' | 'missing' | 'resume-failed' | 'create-failed' | 'stopped';
-export declare class ChatSessionError extends Error {
-    readonly code: ChatSessionErrorCode;
-    readonly chatId: ChatId;
-    readonly sessionId?: string | undefined;
-    constructor(code: ChatSessionErrorCode, chatId: ChatId, sessionId?: string | undefined, cause?: unknown);
-}
-export declare function isWriteLockError(error: unknown): boolean;
-/** 会话不存在/从未落盘；与「日志仍在磁盘但读取失败」分开（后者不能 retire）。 */
-export declare function isSessionMissingError(error: unknown): boolean;
 /** 会话自己记录的预设：最新一条 agent-preset/selected，其次创建 header。 */
 export declare function resolveRecordedPreset(inspection: {
     meta: {
@@ -85,27 +67,24 @@ export declare class ChatRegistry {
     readonly bySession: Map<string, import("../index.js").ChatTarget>;
     readonly policy: ChatPolicy;
     /** 永久退休/损坏 + 软退休（可切回）的会话 id；副本在 retired-sessions.json。 */
-    retiredSessionIds: Set<string>;
+    get retiredSessionIds(): Set<string>;
     private readonly deps;
     private readonly now;
     private readonly timing;
+    private readonly mappingStore;
     private readonly chatSettings;
     /** 持久映射：活绑定、等待恢复、占用保留、空闲淘汰；设置另放 chatSettings。 */
-    private readonly mapping;
+    private get mapping();
+    private get switchableByChat();
     private readonly handles;
     private readonly scopes;
     private readonly scopeRefreshNeeded;
     private readonly brokenSessions;
-    private switchableByChat;
-    private readonly locks;
     private readonly pending;
-    private readonly waiters;
-    private readonly occupiedAt;
+    private readonly lease;
     private readonly queue;
-    private readonly saver;
     private readonly warnedCwds;
     private eventsOff;
-    private fallbackWarned;
     private stopping;
     private started;
     private subscribed;
@@ -124,16 +103,12 @@ export declare class ChatRegistry {
     private subscribe;
     private onAgentDisposed;
     private onAgentStatus;
-    private wake;
-    private wakeAllWaiters;
-    /** 等 agent/created 或超时；只按 sessionId 唤醒（别的会话建 agent 不打断等待）。 */
-    private waitForAgentEvent;
     getSession(chatId: ChatId): ChatSession | undefined;
     chatForSession(sessionId: string): ChatId | undefined;
     /** 回合忙闲：agent 在跑，或回合层报忙；与映射写锁无关。 */
     isBusy(chatId: ChatId): boolean;
     noteActivity(chatId: ChatId): void;
-    /** actions 工具门控：有 QQ 绑定按当前回合档位；无绑定（宿主/网页会话）按管理员档放开。 */
+    /** actions 工具门控：有 QQ 绑定按当前回合档位；未知/未绑定 session 一律 fail-closed（工具不可用）。 */
     toolAccessForSession(sessionId: string | undefined): ChatToolAccess;
     getSettings(chatId: ChatId): ChatSettings;
     silenceWindows(): Array<{
@@ -149,7 +124,8 @@ export declare class ChatRegistry {
     resolvePresetId(chatId: ChatId): Promise<string | undefined>;
     private usableCwd;
     effectiveCwd(chatId?: ChatId): string;
-    /** per-chat 映射写锁：同 chat 的 create/resume/switch/reset/heal/evict 串行；其它 chat 不受影响。 */
+    /** 宿主没配默认工作区时用宿主工作区里默认的那个（标题 default-workspace）或第一个；拿不到就 undefined。 */
+    private hostDefaultCwd;
     private enqueueMapping;
     /** 拿一个 chat 的会话绑定（活 agent → resume 短重试 → 新建）；同 chat 并发合并，等待 per-chat 不堵其它 chat。 */
     ensureSession(chatId: ChatId, nickname?: string): Promise<ChatSession>;
@@ -161,7 +137,7 @@ export declare class ChatRegistry {
     private createSessionForChat;
     private createHandle;
     private obtainByResume;
-    /** 收尾：等 idle（失败清孤儿）、停止时只摘渠道；fresh 决定 firstMessageAsUser 资格。 */
+    /** 收尾：等 idle（失败清孤儿）、停止时只摘渠道；fresh 决定是否恢复工作区覆盖。 */
     private finalizeObtained;
     private discardObtained;
     /** 活 agent 接管：空闲先装 scope；运行中只绑定（本回合不接管），等 agent/status=idle 再补装。 */
@@ -189,33 +165,15 @@ export declare class ChatRegistry {
     resetChat(chatId: ChatId): Promise<void>;
     /** 会话 id 冲突（同 id 两本）：当前会话进损坏名单、绑定清掉，下次消息换新 id。 */
     healSessionCollision(chatId: ChatId): Promise<void>;
-    /**
-     * 宿主永久删除会话后清理插件侧状态：先 stat 确认日志已不在（归档/普通离开日志仍在 → 不动；stat 抛错保守不动；
-     * 未接持久层按已删除处理）。清理指向该会话的映射+绑定（摘渠道、通知 onChatRemoved、有 handle 则 dispose）、
-     * 所有 chat 的可切回条目、retired/损坏名单；保留 chat settings 与其它状态文件；返回被清绑定的 chat 供清尾巴。
-     */
+    /** 宿主永久删除会话后清理映射/绑定/可切回/退休名单（stat 确认日志已不在；保留 chat settings 与其它状态文件）。 */
     forgetRemovedSession(sessionId: string): Promise<ForgetRemovedSessionResult>;
     /** 空闲淘汰：flush → 摘渠道/释放本实例持有的 agent；映射保留，下条消息 resume 回原会话。 */
     sweepIdleChats(): Promise<void>;
-    /**
-     * 热重载停→起期间事件会丢：主动用 agents.get/list 对账。映射里的活 agent 直接接管；查不到的 resume 一次不等锁
-     * （消息到来时 acquire 再等短预算）；另认领宿主里活着但映射没对上的派生 id agent。
-     */
+    /** 热重载后对账：活 agent 直接接管，映射里查不到的 resume 一次不等锁，另认领宿主里活着但映射没对上的派生 id agent。 */
     private reconcileLiveAgents;
-    private stateDir;
-    private readState;
-    private writeState;
     private loadMapping;
-    /** 强制会话 id 只作用于 id 里那个 QQ 的私聊（onebot-private-<QQ>-<id>）；别处照常走自动映射。 */
-    private forcedSessionFor;
-    private quarantineCorruptMapping;
-    private buildMappingPayload;
     saveMapping(): Promise<void>;
     saveMappingDebounced(): void;
-    private loadRetired;
-    private saveRetired;
-    private loadSwitchable;
-    private saveSwitchable;
     private modelWiring;
     private buildSetup;
     private sessionLogState;
@@ -229,12 +187,8 @@ export declare class ChatRegistry {
     private unRetireSession;
     switchableSessions(chatId: ChatId): SwitchableSession[];
     brokenSessionCount(): number;
-    /**
-     * 清理一条 stale 的 switchable 条目：/session 列表预览读取失败（会话日志缺失/损坏）时由命令层调用。
-     * 只从可切回列表摘除并落盘；不碰当前绑定/映射，保留 retired 封禁（防该 id 被重新 resume/建出来）。返回是否删了。
-     */
+    /** 预览读取失败时摘除 stale 可切回条目（不碰绑定/映射，保留 retired 封禁）；返回是否删了。 */
     dropSwitchable(chatId: ChatId, sessionId: string): boolean;
     private recordSwitchable;
     private removeSwitchable;
-    private reportOccupied;
 }

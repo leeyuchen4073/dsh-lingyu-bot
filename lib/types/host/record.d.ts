@@ -45,14 +45,12 @@ export declare class InboundRecorder {
     private readonly nowFn;
     private readonly log;
     private writeChain;
-    private dirEnsured;
     private lastWriteWarnAt;
     private readonly stats;
+    private readonly writer;
     constructor(options: InboundRecorderOptions);
     begin(event: InboundEvent): InboundRecordSession;
     private write;
-    private fileAtCap;
-    private rotate;
     flush(): Promise<void>;
     getStats(): {
         written: number;

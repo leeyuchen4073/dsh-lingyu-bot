@@ -30,11 +30,6 @@ npm（当前 0.2.0；想固定版本可加 `@0.2.0`）：
 dsh plugin --profile <profile> add dsh-lingyu-bot
 ```
 
-本地目录：
-
-```sh
-dsh plugin --profile <profile> add ./dsh-lingyu-bot
-```
 
 GitHub Release 压缩包：
 

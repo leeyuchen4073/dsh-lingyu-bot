@@ -15,6 +15,8 @@ export { ChatRegistry, ChatSessionError, isWriteLockError, isSessionMissingError
 export type { AgentHost, ChatSessionErrorCode, RegistryDeps, RegistryTiming } from './session/registry.js';
 export { ChatTails, buildGreetingPrompt, normalizeTailText, TAILS_FILE, TAIL_MAX_MESSAGES, TAIL_MAX_MESSAGES_LIMIT, TAIL_TEXT_MAX, TAIL_SAVE_DEBOUNCE_MS, NEW_SESSION_GREETING_PROMPT, NEW_SESSION_GREETING_BARE, } from './session/chat-tails.js';
 export type { ChatTailsOptions, TailEntry, TailRole } from './session/chat-tails.js';
+export { ChatHistory, historyFilePath } from './session/chat-history.js';
+export type { ChatHistoryOptions, HistoryEntry, HistoryInput, HistoryRole, HistorySearchQuery, HistorySearchResult, } from './session/chat-history.js';
 export { SeenChatStore, noteSeen, replayMissedMessages, CHAT_SEEN_FILE, REPLAY_LOOKBACK_MS, REPLAY_MIN_AGE_MS, REPLAY_MAX_MESSAGES, SEEN_MAX_CHATS, SEEN_SAVE_DEBOUNCE_MS, } from './session/startup-replay.js';
 export type { ReplayOptions, SeenChatStoreOptions } from './session/startup-replay.js';
 export { ChatTitles, resolveSessionTitle, CHAT_CLAIMS_FILE, CLAIM_MAX_ENTRIES } from './session/title.js';

@@ -33,12 +33,13 @@ export declare class ChatTails {
     private readonly saver;
     private cache;
     private loading;
+    private readonly pending;
     private readonly turnAt;
     private readonly turnSeq;
     constructor(options: ChatTailsOptions);
     get path(): string;
     applyConfig(maxMessages: number | undefined): void;
-    /** 启动预热：提前读盘，避免首条 push 因缓存未加载被静默丢掉。 */
+    /** 启动预热：提前读盘；加载完成前的 push 会先进队列，由 load 补进。 */
     preload(): void;
     read(chatId: ChatId): Promise<TailEntry[]>;
     private load;

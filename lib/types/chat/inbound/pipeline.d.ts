@@ -9,6 +9,7 @@ import type { InboundEvent } from '../../onebot/types.js';
 import { type ReplyMidLedger } from '../reply-mid.js';
 import { SeenChatStore } from '../session/startup-replay.js';
 import type { ChatPolicy } from '../session/chat.js';
+import type { ChatHistory } from '../session/chat-history.js';
 import type { ChatId, ChatSettings, InboundBlock, SessionLog, TurnBlock, UserRole } from '../types.js';
 import type { InboundTraceEvent, InboundTranscriber } from './message.js';
 import type { InboundTimers } from './queue.js';
@@ -51,6 +52,8 @@ export interface InboundDeps {
     /** 启动回补水位（缺省按 stateDir 自建并负责 load/stop；注入时调用方负责 stop）。 */
     seen?: SeenChatStore;
     ledger?: Pick<ReplyMidLedger, 'record'>;
+    /** 本地聊天记录（按会话落 JSONL，供关键词搜索；缺省不记）。 */
+    history?: ChatHistory;
     sendText?(chatId: ChatId, text: string, options?: {
         bubbles?: boolean;
         queuable?: boolean;
@@ -59,8 +62,14 @@ export interface InboundDeps {
     onCommand?(command: InboundCommand): Promise<boolean> | boolean;
     commandCatalog?: CommandCatalogLike;
     /** 问答/审批答复调用点（actions 解析并 resolve turn.interactions）；plain 消息才调。 */
-    interceptQuestionAnswer?(chatId: ChatId, text: string): Promise<boolean>;
-    interceptApprovalAnswer?(chatId: ChatId, text: string): Promise<boolean>;
+    interceptQuestionAnswer?(chatId: ChatId, text: string, sender: {
+        userId: string;
+        role: UserRole;
+    }): Promise<boolean>;
+    interceptApprovalAnswer?(chatId: ChatId, text: string, sender: {
+        userId: string;
+        role: UserRole;
+    }): Promise<boolean>;
     knownNickname?(chatId: ChatId, userId: string): string;
     rememberNickname?(chatId: ChatId, userId: string, nickname: string): void;
     resolveNickname?(chatId: ChatId, kind: 'private' | 'group', groupId: string, userId: string): Promise<string>;
@@ -93,6 +102,7 @@ export declare class InboundPipeline implements InboundBlock {
     applyConfig(raw: Config): void;
     handleEvent(event: InboundEvent, opts?: {
         injected?: boolean;
+        trusted?: boolean;
     }): Promise<void>;
     /** 启动/重连回补：按 SeenChatStore 水位（event.time）拉最近历史，投进同一入站管线；回补到的每条也推进水位。 */
     replayMissed(): Promise<number>;
@@ -103,6 +113,10 @@ export declare class InboundPipeline implements InboundBlock {
     private selfIdOf;
     private handleNotice;
     private processMessage;
+    /** 静音中的普通消息（含未 @ 的群消息）：攒进留言队列，到期补投；注入消息照常走。 */
+    private holdSilentMessage;
+    private scheduleSilentTimer;
+    private cancelSilentTimer;
     private scheduleSilentBacklog;
     private flushSilentBacklog;
     private commandParts;

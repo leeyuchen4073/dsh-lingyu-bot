@@ -12,7 +12,7 @@ export interface SeenChatStoreOptions {
     now?: () => number;
     saveDebounceMs?: number;
 }
-/** 每 chat 最近一次见到的消息时间（event.time），回看窗口 30s、最多 50 个 chat；防抖落盘。 */
+/** 每 chat 最近一次见到的消息时间（event.time）；水位长期保留，最多 50 个 chat；防抖落盘。 */
 export declare class SeenChatStore {
     private readonly stateDir;
     private readonly log;
@@ -25,8 +25,8 @@ export declare class SeenChatStore {
     private dirty;
     constructor(options: SeenChatStoreOptions);
     get path(): string;
-    /** 读盘（过期/非法条目丢掉）；可重复调用（共享同一次读盘），与 load 前的 note 按较大值合并。 */
-    load(now?: number): Promise<void>;
+    /** 读盘（非法条目丢掉）；可重复调用（共享同一次读盘），与 load 前的 note 按较大值合并。 */
+    load(): Promise<void>;
     /** 推进水位；只前进不后退（乱序/重放不会把水位拉回去）。 */
     note(chatId: ChatId, at?: number): void;
     entries(): ReadonlyArray<readonly [ChatId, number]>;
@@ -47,5 +47,5 @@ export interface ReplayOptions {
     log?: SessionLog;
     maxMessages?: number;
 }
-/** 连接恢复后对最近 30s 活跃过的会话补拉历史：只补水位之后、非自己发的消息，每会话最多 20 条。 */
+/** 连接恢复后看最近 30s 窗口：只补水位之后、窗口之内、非自己发的消息，每会话最多 20 条。 */
 export declare function replayMissedMessages(options: ReplayOptions): Promise<number>;

@@ -1,7 +1,8 @@
 import type { Config } from '../../config.js';
 import type { T2iOptions, T2iResult } from '../../t2i/index.js';
 import type { ReplyMidLedger } from '../reply-mid.js';
-import type { ChatId, ForwardNodeInput, OutboundBlock, OutboundSegment, SendSegmentsOptions, SendTextOptions, SendTextsOptions, SessionLog, WriteGateStats } from '../types.js';
+import type { ChatHistory } from '../session/chat-history.js';
+import type { ChatId, ForwardNodeInput, OutboundBlock, OutboundSegment, SendSegmentsOptions, SendTextOptions, SendTextsOptions, SentMessageRef, SessionLog, WriteGateStats } from '../types.js';
 export declare const DEFAULT_ACTION_RATE_PER_MINUTE = 20;
 export declare const DEFAULT_ACTION_RATE_PER_DAY = 500;
 export declare const ACTION_AUDIT_FILE = "qq-actions.log";
@@ -15,7 +16,7 @@ export type OutboundConfig = Pick<Partial<Config>, OutboundConfigKeys>;
 export interface OutboundTransport {
     /** 发一条消息（segments 已含 reply 段）；回包无 message_id 时 undefined。 */
     sendMessage(chatId: ChatId, segments: OutboundSegment[]): Promise<string | undefined>;
-    sendForward(chatId: ChatId, nodes: readonly ForwardNodeInput[]): Promise<void>;
+    sendForward(chatId: ChatId, nodes: readonly ForwardNodeInput[]): Promise<string | undefined>;
 }
 export interface OutboundTraceEvent {
     stage: 'outbound' | 'queue';
@@ -33,6 +34,12 @@ export interface OutboundDeps {
     trace?(chatId: ChatId, event: OutboundTraceEvent): void;
     render?(text: string, options: T2iOptions): T2iResult;
     replyMids?: Pick<ReplyMidLedger, 'resolve'>;
+    /** 本地聊天记录（发送成功后按实际发出的内容追记；缺省不记）。 */
+    history?: ChatHistory;
+    /** 机器人当前 QQ 昵称（取不到就用历史模块的通用回落名）。 */
+    selfName?: () => string;
+    /** 注入干跑等没有真正发到 QQ 的 message_id：不记历史、不记可撤回。 */
+    skipSentRecord?: (messageId: string | undefined) => boolean;
     wait?(ms: number): Promise<void>;
     now?(): number;
     pendingRetryMs?: number;
@@ -45,6 +52,7 @@ export declare class OutboundPipeline implements OutboundBlock {
     private readonly replyMids;
     private readonly retryDelayMs;
     private readonly chains;
+    private readonly sentMessages;
     private readonly pending;
     private retryTimer;
     private draining;
@@ -76,6 +84,10 @@ export declare class OutboundPipeline implements OutboundBlock {
     private sendCard;
     /** 底层发一条：sanitize ACP、过滤空白文本段、按需加引用段；空消息不发。 */
     private sendRaw;
+    private trackSent;
+    private noteSent;
+    recentSentMessages(chatId: ChatId, limit?: number): SentMessageRef[];
+    forgetSentMessage(chatId: ChatId, messageId: string): void;
     private resolveReply;
     writeGateStats(): WriteGateStats;
     /** 主动写闸门：允许则占名额返回 null；拒发则 warn + 审计 ok:false + trace 并返原因（不占名额）。 */

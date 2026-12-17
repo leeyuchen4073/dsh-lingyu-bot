@@ -34,6 +34,7 @@ export declare class InitiativeScheduler {
     private started;
     private lastEnabled;
     private lastIntervalMinutes;
+    private lastCooldownKey;
     /** 下次允许主动开口的时刻（毫秒）；每次成功搭话后在 [min,max] 里重新随机。 */
     private nextAt;
     private readonly now;
@@ -41,11 +42,15 @@ export declare class InitiativeScheduler {
     constructor(deps: InitiativeDeps);
     start(): void;
     stop(): void;
-    /** 配置热更新：开关/间隔变了就重排定时器；刚打开时重新抽一次冷却。 */
+    /** 配置热更新：开关/间隔/冷却范围变了就重排定时器；刚打开或冷却范围改了时重新抽一次。 */
     applyConfig(): void;
     private intervalMinutes;
+    private cooldownBounds;
+    private cooldownKey;
     private cooldownMs;
+    private scheduleAfter;
     private resetTimer;
+    private scheduleRetry;
     /** 候选 chat：跟随管理员私聊（只挑已有会话的）+ 手动 id（群聊只能从这来）。 */
     private candidates;
     private appendLog;

@@ -94,6 +94,7 @@ export declare class ChatRegistry {
     private readonly mapping;
     private readonly handles;
     private readonly scopes;
+    private readonly scopeRefreshNeeded;
     private readonly brokenSessions;
     private switchableByChat;
     private readonly locks;
@@ -108,12 +109,16 @@ export declare class ChatRegistry {
     private stopping;
     private started;
     private subscribed;
+    private pruning;
     constructor(deps: RegistryDeps);
     private log;
     private isStopping;
     /** 启动对账：读 retired/switchable/mapping → 主动用 agents.get/list 对一遍活 agent，缺的 resume 一次。幂等。 */
     start(): Promise<void>;
     private doStart;
+    /** 清掉已不在磁盘（被宿主删除/归档）的退休与可切回记录；stat 失败或无持久层时保守不动。 */
+    pruneMissingSessions(): Promise<void>;
+    private doPruneMissingSessions;
     /** 停插件：保存映射 → 摘渠道 → 清内存绑定；不 dispose agent（新实例靠 get/list 对账接管）。 */
     stop(): Promise<void>;
     private subscribe;
@@ -161,6 +166,9 @@ export declare class ChatRegistry {
     private discardObtained;
     /** 活 agent 接管：空闲先装 scope；运行中只绑定（本回合不接管），等 agent/status=idle 再补装。 */
     private obtainLive;
+    /** 设置热应用：按当前配置重装通道 scope（工具/监听/提示词）；运行中的会话等 idle 再装。 */
+    refreshScopes(): void;
+    private reinstallScope;
     private ensureScope;
     private commitObtained;
     private liveAgent;
@@ -170,10 +178,7 @@ export declare class ChatRegistry {
     /** 摘掉绑定（不 dispose）：通知回合层 → 摘渠道 → 清索引。 */
     private dropBinding;
     private removeBinding;
-    /**
-     * 退休当前会话（绑定优先，其次映射）：reset/switch 进软退休 + 可切回列表，heal 进损坏名单。
-     * retireBare 只在 /new 与 heal 时封 bare 派生 id；/session 切换不能封（否则别的可切回会话会被误判损坏）。
-     */
+    /** 退休当前会话（绑定优先，其次映射）：reset/switch 进可切回列表，heal 进损坏名单。 */
     private retireChat;
     private notifyRemoved;
     private detachScope;
@@ -201,6 +206,8 @@ export declare class ChatRegistry {
     private readState;
     private writeState;
     private loadMapping;
+    /** 强制会话 id 只作用于 id 里那个 QQ 的私聊（onebot-private-<QQ>-<id>）；别处照常走自动映射。 */
+    private forcedSessionFor;
     private quarantineCorruptMapping;
     private buildMappingPayload;
     saveMapping(): Promise<void>;
@@ -211,6 +218,7 @@ export declare class ChatRegistry {
     private saveSwitchable;
     private modelWiring;
     private buildSetup;
+    private sessionLogState;
     private hasPersistedLog;
     private recordedPresetFor;
     private attachToWorkspace;

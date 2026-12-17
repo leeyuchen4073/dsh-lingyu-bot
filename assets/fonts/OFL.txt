@@ -1,6 +1,6 @@
 Copyright (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
-This subset ("Bailing CJK SC", derived from Noto Sans CJK SC Regular
+This subset ("Ling CJK SC", derived from Noto Sans CJK SC Regular
 Version 2.004-H1) is distributed under the SIL Open Font License 1.1.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

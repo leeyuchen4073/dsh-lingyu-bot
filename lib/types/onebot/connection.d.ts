@@ -78,8 +78,8 @@ export declare class OneBotConnection {
     callApi<T = unknown>(action: string, params?: Record<string, unknown>): Promise<T>;
     /** target 非法或未连接时 reject；回包没带 message_id 时返回 undefined。 */
     sendMessage(target: ChatTarget, segments: MessageSegment[]): Promise<string | undefined>;
-    /** `{id}` 转发已有消息；`{name,content}` 自写文本（name≤24、content≤500，uin 取连接已知 selfId）。 */
-    sendForward(target: ChatTarget, nodes: readonly ForwardNode[]): Promise<void>;
+    /** `{id}` 转发已有消息；`{name,content}` 自写文本（name≤24、content≤500，uin 取连接已知 selfId）；回包带 message_id 时返回。 */
+    sendForward(target: ChatTarget, nodes: readonly ForwardNode[]): Promise<string | undefined>;
     /** 校验并解析 target：只接受 private:<数字> / group:<数字>（安全整数且 > 0），线上按数字发送。 */
     private requireTarget;
     private reverseTokenOk;

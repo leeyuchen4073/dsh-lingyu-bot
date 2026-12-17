@@ -2,7 +2,6 @@ import type { InboundEvent } from '../onebot/types.js';
 import type { TraceSink } from './trace.js';
 export declare const INJECT_FILE = "qq-inject.jsonl";
 export declare const INTERCEPTED_MESSAGE_ID = -1;
-export declare const MIN_INJECT_INTERVAL_MS = 500;
 export declare const INJECT_WARN_WINDOW_MS: number;
 export interface InjectRound {
     traceId: string;
@@ -15,24 +14,26 @@ export declare function outboundTextOf(params: Record<string, unknown>): string;
 export interface InjectChannelOptions {
     dir: string;
     dryRun: boolean;
-    intervalMs: number;
     handleEvent(event: InboundEvent): Promise<void>;
     trace?: TraceSink | undefined;
     log(level: 'info' | 'warn', message: string): void;
 }
 export declare class InjectChannel {
-    readonly intervalMs: number;
     private readonly dryRun;
     private readonly opts;
+    private trace;
     private readonly activeRounds;
-    private timer;
+    private watcher;
     private consumedBytes;
     private lastWarnAt;
     private stopped;
+    private ticking;
     private readonly stats;
+    private pendingTick;
     constructor(options: InjectChannelOptions);
     get intercepting(): boolean;
     start(): Promise<void>;
+    setTrace(trace: TraceSink | undefined): void;
     stop(): Promise<void>;
     private skipHistory;
     private tick;

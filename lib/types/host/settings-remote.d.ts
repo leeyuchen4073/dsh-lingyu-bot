@@ -28,7 +28,7 @@ export interface ClientFieldMeta extends SettingsFieldText {
     dividerBefore?: boolean;
     noDivider?: boolean;
     hideLabel?: boolean;
-    hideNonDefault?: boolean;
+    appliesOn?: 'restart' | 'newSession';
     standalone?: boolean;
     workspace?: boolean;
     range?: [number, number | null];

@@ -3,7 +3,7 @@
  * 等待状态放 TurnRunner.interactions（kind=approval）；关开关/断线/非 QQ 会话一律 next() 让给宿主面板。
  */
 import type { Context } from '@deepseek-ai/cordis';
-import type { ChatId, InteractionStoreLike, NoticeSetting, OutboundBlock, SessionLog } from '../chat/index.js';
+import type { ChatId, InteractionStoreLike, NoticeSetting, OutboundBlock, SessionLog, UserRole } from '../chat/index.js';
 export declare const APPROVAL_ALLOWED_ONCE = "allowed-once";
 export declare const APPROVAL_REJECTED = "rejected";
 export declare const APPROVAL_CANCELLED = "cancelled";
@@ -28,6 +28,8 @@ export interface ApprovalRelayDeps {
     connected?(): boolean;
     approvalAccepted?: NoticeSetting;
     enabled?: boolean;
+    /** 仅这些 chat 才在 QQ 发卡/等答复（缺省全部允许）；其它 chat 回落宿主 Web。 */
+    canRelay?(chatId: ChatId): boolean;
     timeoutMs?: number;
     log?: SessionLog;
 }
@@ -35,7 +37,10 @@ export interface ApprovalRelay {
     /** 宿主 approval/request waterfall：QQ 能答就返回 outcome，否则 next() 交回宿主。 */
     onApprovalRequest(request: unknown, next: () => Promise<unknown>): Promise<unknown>;
     /** 入站 plain 消息：是决定词且该 chat 有等待中的审批就 resolve 并返回 true。 */
-    interceptApprovalAnswer(chatId: ChatId, text: string): Promise<boolean>;
+    interceptApprovalAnswer(chatId: ChatId, text: string, sender: {
+        userId: string;
+        role: UserRole;
+    }): Promise<boolean>;
 }
 export declare function createApprovalRelay(deps: ApprovalRelayDeps): ApprovalRelay;
 export declare function installApprovalScopeHook(agentCtx: Context, relay: ApprovalRelay): () => void;

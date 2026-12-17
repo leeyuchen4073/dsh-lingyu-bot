@@ -1,7 +1,7 @@
 export declare const TRACE_FILE = "qq-trace.jsonl";
 export declare function traceRotatedFile(generation: number): string;
 export declare const TRACE_MAX_BYTES: number;
-export declare const TRACE_KEEP_ROTATED = 2;
+export declare const TRACE_KEEP_ROTATED = 4;
 export declare const TRACE_MAX_QUEUE = 1000;
 export declare const TRACE_SAME_CAUSE_WINDOW_MS: number;
 export declare const TRACE_MAX_CAUSE_KEYS = 512;
@@ -33,6 +33,7 @@ export declare const TRACE_STAGES: {
     readonly ambient: "环境事件";
     readonly bystander: "群聊旁观";
     readonly interaction: "问答与审批";
+    readonly startup: "启动";
 };
 export type TraceStage = keyof typeof TRACE_STAGES;
 export declare const TRACE_REASONS: {

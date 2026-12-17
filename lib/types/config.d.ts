@@ -66,6 +66,8 @@ export interface Config {
     napcatApiFileRoots: string[];
     mediaDirEnabled: boolean;
     mediaDir: string;
+    assetDirEnabled: boolean;
+    assetDir: string;
     stateDir: string;
     tempTtlHours: number;
     outboundImageMaxBytes: number;
@@ -135,13 +137,15 @@ export interface Config {
     injectDryRun: boolean;
     androidAccessibilityEnabled: boolean;
     androidAccessibilityService: string;
-    injectIntervalMs: number;
     logLevel: 'debug' | 'info' | 'warn' | 'error';
 }
 export declare function resolveMediaDir(raw: string): string;
+export declare function resolveAssetDir(raw: string): string;
 export declare function defaultPluginRoot(): string;
 export declare function defaultMediaDir(): string;
+export declare function defaultAssetDir(): string;
 export declare function defaultStateDir(): string;
+export declare function defaultHistoryDir(): string;
 export declare function resolveStateDir(raw: string): string;
 export declare function dshHome(): string;
 /** 反向 WS 默认监听地址（与旧默认 host 127.0.0.1 + port 8643 等价）。 */
@@ -178,9 +182,10 @@ export interface SettingsFieldUi extends SettingsFieldText {
     dividerBefore?: boolean;
     noDivider?: boolean;
     hideLabel?: boolean;
-    hideNonDefault?: boolean;
     standalone?: boolean;
     workspace?: boolean;
+    /** 生效时机徽标：改动后与已保存值不同时显示；缺省不设 */
+    appliesOn?: 'restart' | 'newSession';
     /** 显式校验范围；缺省时数值字段取 schema 的 min/max，再无则 ≥0 */
     range?: readonly [number, number?];
     en?: SettingsFieldText;
@@ -219,6 +224,7 @@ export declare const SETTINGS_FIELDS: Readonly<Record<string, SettingsFieldUi>>;
 export declare const SETTINGS_NOTICES: readonly SettingsNoticeMeta[];
 export type SettingsFieldKind = 'enum' | 'number' | 'boolean' | 'string' | 'stringArray' | 'object';
 /** 可经 remote 读写的键 = Config schema 的全部键（新增键不会漏；设置页只渲染分组里列出的字段）。 */
+export declare function isValidRegex(pattern: unknown): pattern is string;
 export declare function settingsKeys(): string[];
 /** 有效默认值：直接让 schema 填一遍，避免与 Config 定义漂移。 */
 export declare function settingsDefaults(): Record<string, unknown>;

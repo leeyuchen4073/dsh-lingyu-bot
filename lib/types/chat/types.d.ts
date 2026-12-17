@@ -275,6 +275,7 @@ export interface TurnBlock {
 export interface InboundBlock {
     handleEvent(event: InboundEvent, opts?: {
         injected?: boolean;
+        trusted?: boolean;
     }): Promise<void>;
     replayMissed(): Promise<number>;
     stop(): Promise<void>;
@@ -311,11 +312,21 @@ export interface WriteGateStats {
     dayUsed: number;
     dayLimit: number;
 }
+/** 最近成功发出的消息（撤回用）：id 是 OneBot message_id，at 为本地毫秒时间，text 是实际发出的内容摘要。 */
+export interface SentMessageRef {
+    id: string;
+    at: number;
+    text: string;
+}
 /** 出站块（OutboundPipeline 实现）：终稿/中间消息/通知/命令回执走 sendText，工具 raw 段/转发走 sendSegments/sendForward。 */
 export interface OutboundBlock {
     sendText(chatId: ChatId, text: string, options?: SendTextOptions): Promise<string[]>;
     sendSegments(chatId: ChatId, segments: OutboundSegment[], options?: SendSegmentsOptions): Promise<string | undefined>;
     sendForward(chatId: ChatId, nodes: ForwardNodeInput[]): Promise<void>;
+    /** 撤回用：该 chat 最近成功发出的消息（旧→新，最多 limit 条；可选实现）。 */
+    recentSentMessages?(chatId: ChatId, limit: number): SentMessageRef[];
+    /** 一条消息撤回成功后从记录里摘掉。 */
+    forgetSentMessage?(chatId: ChatId, messageId: string): void;
     sendTexts(chatId: ChatId, texts: string[], options?: SendTextsOptions): Promise<Array<string | undefined>>;
     chainTail(chatId: ChatId): Promise<void>;
     drainPendingSends(): Promise<number>;

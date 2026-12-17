@@ -24,10 +24,10 @@ export declare function extractForwardBlocks(text: string, defaultName: string):
     body: string;
     nodes: ForwardBlockNode[];
 };
-/** 敏感词软审计：命中只返回模式（调用方 warn+trace，不拦截）；配置留空用内置模式。 */
+/** 敏感词软审计：命中只返回模式（调用方 warn+trace，不拦截）；配置留空用内置模式。入参正则由配置边界保证合法。 */
 export declare function scanSensitive(text: string, patterns: readonly string[]): string[];
 export declare const SILENCE_TOKEN = "[[\u4E0D\u56DE]]";
-/** silence 只认整段：去空白/引号/反引号/全角方括号后必须恰好是 [[不回]]；夹带正文不算。 */
+/** silence 只认整段：全角方括号先转半角，再去空白/引号/反引号后必须恰好是 [[不回]]；夹带正文不算。 */
 export declare function isSilenceText(text: string): boolean;
 /** `[[at:QQ]]`/`[[face:id]]` → 真段（1–12 位数字）；无命中返回单个 text 段。 */
 export declare function splitAtSegments(text: string): OutboundSegment[];

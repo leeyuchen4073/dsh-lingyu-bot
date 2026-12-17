@@ -1,6 +1,6 @@
 {
   "name": "dsh-lingyu-bot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "icon": "assets/icon-plugin.svg",
   "description": "DeepSeek Harness QQ 机器人插件：OneBot 11 协议，兼容 NapCat、SnowLuma。",
   "keywords": [
@@ -68,7 +68,11 @@
         "qq_napcat_api",
         "qq_poke",
         "qq_group_history",
-        "qq_silent"
+        "qq_silent",
+        "qq_recall",
+        "qq_sticker",
+        "qq_inject",
+        "qq_history_search"
       ],
       "skills": []
     }
@@ -104,5 +108,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leeyuchen4073/dsh-lingyu-bot"
   }
 }

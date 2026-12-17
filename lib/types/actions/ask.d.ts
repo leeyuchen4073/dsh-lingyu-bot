@@ -4,7 +4,7 @@
  * 卡片转发关闭时工具回落到宿主 askTimed（Web 面板）；无 QQ 会话绑定的 agent 不会收到 QQ 卡。
  */
 import type { Context } from '@deepseek-ai/cordis';
-import type { ChatId, InteractionStoreLike, NoticeSetting, OutboundBlock, SessionLog } from '../chat/index.js';
+import type { ChatId, InteractionStoreLike, NoticeSetting, OutboundBlock, SessionLog, UserRole } from '../chat/index.js';
 import type { AskAnswer, RelayQuestionCall } from './cards.js';
 export declare const ASK_USER_TIMEOUT_SECONDS = 300;
 export declare const ASK_USER_TIMEOUT_MS: number;
@@ -59,6 +59,8 @@ export interface QuestionRelayDeps {
     dispatchLateAnswer?(chatId: ChatId, text: string): Promise<unknown> | unknown;
     answerAccepted?: NoticeSetting;
     enabled?: boolean;
+    /** 仅这些 chat 才在 QQ 发卡/等答复（缺省全部允许）；其它 chat 回落宿主 Web/待定。 */
+    canRelay?(chatId: ChatId): boolean;
     log?: SessionLog;
     now?(): number;
 }
@@ -75,7 +77,10 @@ export interface QuestionRelay {
     /** 宿主 user-questions/request waterfall：前台等 QQ 答复；给不出来就让给 next（宿主转 pending），迟到答复走 answer()。 */
     onUserQuestionsRequest(request: unknown, next: () => Promise<unknown>, service?: UserQuestionsPort): Promise<unknown>;
     /** 入站 plain 消息：匹配问题就 resolve/cancel 或回传宿主；不像回答返回 false 让它走普通消息。 */
-    interceptQuestionAnswer(chatId: ChatId, text: string): Promise<boolean>;
+    interceptQuestionAnswer(chatId: ChatId, text: string, sender: {
+        userId: string;
+        role: UserRole;
+    }): Promise<boolean>;
     forgetChat(chatId: ChatId): void;
 }
 export declare function createQuestionRelay(deps: QuestionRelayDeps): QuestionRelay;

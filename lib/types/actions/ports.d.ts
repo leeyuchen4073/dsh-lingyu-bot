@@ -5,7 +5,7 @@
 import type { Config } from '../config.js';
 import type { HashResolver, MediaRef, ResolvedMedia } from '../media/index.js';
 /** actions 读取的配置子集（完整 Config 可直接传入）。 */
-export type ActionConfigKeys = 'interimMessages' | 'promptStyle' | 'newSessionGreeting' | 'chatTailsEnabled' | 'notices' | 'outboundImageMaxBytes' | 'maxVoiceBytes' | 'maxFileBytes' | 'segments' | 'bubblesEnabled' | 'bubbleGapBaseMs' | 'bubbleGapJitter' | 'bubbleGapMinMs' | 'bubbleGapMaxMs' | 'pokeEnabled' | 'outboundDefenseEnabled' | 'napcatApiAllow' | 'napcatApiFileRoots' | 'askCardRelayEnabled' | 'approvalRelayEnabled' | 'stateDir';
+export type ActionConfigKeys = 'interimMessages' | 'promptStyle' | 'newSessionGreeting' | 'chatTailsEnabled' | 'notices' | 'outboundImageMaxBytes' | 'maxVoiceBytes' | 'maxFileBytes' | 'segments' | 'bubblesEnabled' | 'bubbleGapBaseMs' | 'bubbleGapJitter' | 'bubbleGapMinMs' | 'bubbleGapMaxMs' | 'pokeEnabled' | 'outboundDefenseEnabled' | 'napcatApiAllow' | 'napcatApiFileRoots' | 'askCardRelayEnabled' | 'approvalRelayEnabled' | 'stateDir' | 'assetDir';
 export type ActionsConfig = Pick<Partial<Config>, ActionConfigKeys>;
 /** OneBot 动作端口（OneBotConnection 结构兼容）。 */
 export interface OneBotApi {

@@ -1,13 +1,122 @@
 import type Z from '@deepseek-ai/schemastery';
-export interface Config {
+declare const TOOL_SPECS: readonly [{
+    readonly tool: "qq_send_text";
+    readonly memberKey: "memberToolSendText";
+    readonly globalKey: "toolSendText";
+    readonly label: "发消息";
+    readonly en: "Send message";
+}, {
+    readonly tool: "qq_send_image";
+    readonly memberKey: "memberToolSendImage";
+    readonly globalKey: "toolSendImage";
+    readonly label: "发图片";
+    readonly en: "Send image";
+}, {
+    readonly tool: "qq_sticker";
+    readonly memberKey: "memberToolSticker";
+    readonly globalKey: "toolSticker";
+    readonly label: "发贴图";
+    readonly en: "Send sticker";
+}, {
+    readonly tool: "qq_send_voice";
+    readonly memberKey: "memberToolSendVoice";
+    readonly globalKey: "toolSendVoice";
+    readonly label: "发语音";
+    readonly en: "Send voice";
+}, {
+    readonly tool: "qq_send_video";
+    readonly memberKey: "memberToolSendVideo";
+    readonly globalKey: "toolSendVideo";
+    readonly label: "发视频";
+    readonly en: "Send video";
+}, {
+    readonly tool: "qq_send_file";
+    readonly memberKey: "memberToolSendFile";
+    readonly globalKey: "toolSendFile";
+    readonly label: "发文件";
+    readonly en: "Send file";
+}, {
+    readonly tool: "qq_send_segments";
+    readonly memberKey: "memberToolSendSegments";
+    readonly globalKey: "segments.enabled";
+    readonly label: "分段发送";
+    readonly en: "Send as segments";
+    readonly globalOn: false;
+    readonly memberNote: "须在工具开关开启分段发送";
+    readonly memberEnNote: "Requires the global switch";
+}, {
+    readonly tool: "qq_poke";
+    readonly memberKey: "memberToolPoke";
+    readonly globalKey: "toolPoke";
+    readonly label: "戳一戳";
+    readonly en: "Poke";
+}, {
+    readonly tool: "qq_group_history";
+    readonly memberKey: "memberToolGroupHistory";
+    readonly globalKey: "toolGroupHistory";
+    readonly label: "群历史";
+    readonly en: "Group history";
+}, {
+    readonly tool: "qq_history_search";
+    readonly memberKey: "memberToolHistorySearch";
+    readonly globalKey: "toolHistorySearch";
+    readonly label: "搜聊天记录";
+    readonly en: "Search chat history";
+}, {
+    readonly tool: "qq_react";
+    readonly memberKey: "memberToolReact";
+    readonly globalKey: "toolReact";
+    readonly label: "贴表情";
+    readonly en: "React to messages";
+}, {
+    readonly tool: "qq_recall";
+    readonly memberKey: "memberToolRecall";
+    readonly globalKey: "toolRecall";
+    readonly label: "消息撤回";
+    readonly en: "Message recall";
+}, {
+    readonly tool: "qq_napcat_api";
+    readonly memberKey: "memberToolNapcatApi";
+    readonly globalKey: "toolNapcatApi";
+    readonly label: "NapCat API 调用";
+    readonly en: "NapCat API";
+    readonly memberNote: "放行动作在下方编辑";
+    readonly memberEnNote: "Allowed actions below";
+}, {
+    readonly tool: "qq_send_forward";
+    readonly memberKey: "memberToolSendForward";
+    readonly globalKey: "toolSendForward";
+    readonly label: "合并转发";
+    readonly en: "Send merged forwards";
+}, {
+    readonly tool: "qq_silent";
+    readonly memberKey: "memberToolSilent";
+    readonly globalKey: "toolSilent";
+    readonly label: "临时免打扰";
+    readonly en: "Temporary silent";
+}, {
+    readonly tool: "qq_inject";
+    readonly memberKey: "memberToolInject";
+    readonly globalKey: "toolInject";
+    readonly label: "注入消息";
+    readonly en: "Inject message";
+}];
+type ToolSpec = (typeof TOOL_SPECS)[number];
+export type MemberToolConfigKey = ToolSpec['memberKey'];
+export type ToolConfigKey = Exclude<ToolSpec['globalKey'], 'segments.enabled'>;
+type ToolSwitchFields = {
+    [K in MemberToolConfigKey | ToolConfigKey]: boolean;
+};
+export interface Config extends ToolSwitchFields {
     mode: 'reverse' | 'forward';
     reverseUrl: string;
     url: string;
     accessToken: string;
+    napcatUrl: string;
+    napcatToken: string;
     reconnectMaxAttempts: number;
     botQQ: string;
     requireMention: boolean;
-    pokeEnabled: boolean;
     replyCountsAsMention: boolean;
     atAllCountsAsMention: boolean;
     reactionOnMention: boolean;
@@ -59,7 +168,6 @@ export interface Config {
     bubbleGapMaxMs: number;
     rateLimitPerMinute: number;
     sensitivePatterns: string[];
-    napcatApiAllow: string[];
     napcatApiFileRoots: string[];
     mediaDirEnabled: boolean;
     mediaDir: string;
@@ -68,9 +176,9 @@ export interface Config {
     stateDir: string;
     tempTtlHours: number;
     outboundImageMaxBytes: number;
+    inboundImageMaxPx: number;
     maxVoiceBytes: number;
     maxFileBytes: number;
-    inboundImageMaxPx: number;
     sttEnabled: boolean;
     sttEngine: 'auto' | 'openai' | 'whisper-cpp' | 'custom' | 'dsh';
     sttCommand: string;
@@ -78,14 +186,6 @@ export interface Config {
     sttModel: string;
     sttModelCpp: string;
     sttTimeoutMs: number;
-    initiativeEnabled: boolean;
-    initiativeFollowPrivate: boolean;
-    initiativeChatIds: string;
-    initiativeCooldownMinMinutes: number;
-    initiativeCooldownMaxMinutes: number;
-    initiativeQuietStart: number;
-    initiativeQuietEnd: number;
-    initiativeText: string;
     textImageThreshold: number;
     textImageEnabled: boolean;
     cardFooter: string;
@@ -94,24 +194,28 @@ export interface Config {
     monoFamilies: string[];
     agentPreset: string;
     agentPresetGroup: string;
-    memberTools: 'none' | 'all';
+    memberNapcatActions: string[];
+    napcatApiAllow: string[];
     askCardRelayEnabled: boolean;
     approvalRelayEnabled: boolean;
     workspacePath: string;
     groupWorkspacePath: string;
-    dmPromptFile: string;
-    groupPromptFile: string;
-    memoryFilesEnabled: boolean;
-    memoryFiles: string[];
+    dmPromptMode: 'scan' | 'paths';
+    dmPromptFile: string[];
+    dmPromptDirs: string[];
+    groupPromptMode: 'scan' | 'paths';
+    groupPromptFile: string[];
+    groupPromptDirs: string[];
     chatTailsEnabled: boolean;
     chatTailsMaxMessages: number;
     newSessionGreeting: boolean;
+    firstMessageAsUser: boolean;
     titleSyncEnabled: boolean;
     inboundFileMaxBytes: number;
-    chatIdleEvictDays: number;
     allowPrivateHosts: boolean;
     fileRefRoots: string[];
     allowCidrs: string[];
+    chatIdleEvictDays: number;
     dedupWindowSeconds: number;
     actionRatePerMinute: number;
     actionRatePerDay: number;
@@ -127,14 +231,41 @@ export interface Config {
     injectDryRun: boolean;
     androidAccessibilityEnabled: boolean;
     androidAccessibilityService: string;
+    initiativeEnabled: boolean;
+    initiativeFollowPrivate: boolean;
+    initiativeChatIds: string;
+    initiativeCooldownMinMinutes: number;
+    initiativeCooldownMaxMinutes: number;
+    initiativeQuietStart: number;
+    initiativeQuietEnd: number;
+    initiativeText: string;
     logLevel: 'debug' | 'info' | 'warn' | 'error';
 }
+export declare const MEMBER_TOOL_SWITCHES: ReadonlyArray<{
+    tool: string;
+    key: MemberToolConfigKey;
+    on: boolean;
+}>;
+/** 默认受限用户可用工具（16 个全部开启，含合并转发、临时免打扰、注入）。 */
+export declare const DEFAULT_MEMBER_ALLOWED_TOOLS: readonly string[];
+/** 参与受限用户开关的 16 个 qq_* 工具。 */
+export declare const ALL_MEMBER_TOOL_NAMES: readonly string[];
+export declare function memberAllowedToolsOf(config: Partial<Pick<Config, MemberToolConfigKey>>): string[];
+/** 工具总开关（全局）：qq_send_segments 复用既有 segments.enabled，其余各一个布尔。 */
+export declare const TOOL_SWITCHES: ReadonlyArray<{
+    tool: string;
+    key: string;
+    on: boolean;
+}>;
+/** 工具总开关当前是否开启（未配置字段按默认；qq_send_segments 读 segments.enabled）。 */
+export declare function toolEnabledOf(config: Partial<Config>, tool: string): boolean;
 export declare function resolveMediaDir(raw: string): string;
 export declare function resolveAssetDir(raw: string): string;
 export declare function defaultPluginRoot(): string;
 export declare function defaultMediaDir(): string;
 export declare function defaultAssetDir(): string;
 export declare function defaultStateDir(): string;
+export declare function ensureDefaultPromptFiles(): void;
 export declare function defaultHistoryDir(): string;
 export declare function resolveStateDir(raw: string): string;
 export declare function dshHome(): string;
@@ -153,6 +284,7 @@ export declare function unknownConfigKeys(config: unknown): string[];
 export interface SettingsFieldText {
     label?: string;
     labelNote?: string;
+    noteByValue?: Record<string, string>;
     hint?: string;
     hintByValue?: Record<string, string>;
     placeholder?: string;
@@ -175,6 +307,12 @@ export interface SettingsFieldUi extends SettingsFieldText {
     hideLabel?: boolean;
     standalone?: boolean;
     workspace?: boolean;
+    modeKey?: string;
+    scanKey?: string;
+    /** 标题小字里的 {count} 取哪个同组字段的当前值 */
+    noteCountKey?: string;
+    /** 分条气泡实时示例用的四个参数键（基数、抖动、最短、最长） */
+    noteSampleKeys?: string[];
     /** 生效时机徽标：改动后与已保存值不同时显示；缺省不设 */
     appliesOn?: 'newSession';
     /** 显式校验范围；缺省时数值字段取 schema 的 min/max，再无则 ≥0 */
@@ -186,12 +324,15 @@ export interface SettingsSectionMeta {
     title: string;
     enTitle: string;
     keys: readonly string[];
+    collapsible?: boolean;
+    capsuleKey?: string;
 }
 export interface SettingsGroupMeta {
     id: string;
     title: string;
     enTitle: string;
     headerless?: boolean;
+    notices?: boolean;
     sections?: readonly SettingsSectionMeta[];
     fields: readonly string[];
 }
@@ -208,6 +349,7 @@ export interface SettingsNoticeMeta {
         key: string;
         value: string | boolean;
     };
+    showUnlessZero?: string;
     noDivider?: boolean;
 }
 export declare const SETTINGS_GROUPS: readonly SettingsGroupMeta[];
@@ -227,3 +369,4 @@ export declare function settingsSubKeys(key: string): string[];
 /** 数值字段的校验范围：元数据显式范围优先，其次 schema min/max，再无则下限 0。 */
 export declare function settingsNumberRange(key: string): readonly [number, number?];
 export declare function settingsSecretKeys(): string[];
+export {};

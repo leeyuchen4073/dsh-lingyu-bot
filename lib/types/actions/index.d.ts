@@ -5,11 +5,11 @@ import type { ChannelScopeCleanup, ChatId, ChatRegistry, ChatTails, CommandCatal
 import type { UserQuestionsPort } from './ask.js';
 import type { HostPorts } from './commands.js';
 import type { ActionMedia, ActionsConfig, OneBotApi } from './ports.js';
-import type { ChatHistory } from '../chat/index.js';
+import type { ChatHistory, ReplyMidLedger } from '../chat/index.js';
 export type { ActionConfigKeys, ActionMedia, ActionsConfig, OneBotApi } from './ports.js';
 export { COMMANDS, COMMAND_NAMES, helpText, createCommandRouter, sessionPreviewFromEvents, shortSessionId, truncatePreview, isRealUserMessageSource, SILENT_DEFAULT_MINUTES, SILENT_MAX_MINUTES, SESSION_PREVIEW_MAX_CHARS } from './commands.js';
 export type { CommandContext, CommandDefinition, CommandDeps, CommandRouter, CommandSender, HostPorts, PluginInfo, SessionPreviewEvent, SessionPreviewHandle, WorkspaceView } from './commands.js';
-export { registerTools, MEMBER_ALLOWED_TOOLS, MEMBER_ALLOWED_NAPCAT_ACTIONS } from './tools.js';
+export { registerTools } from './tools.js';
 export type { ToolDeps } from './tools.js';
 export { ASK_USER_TIMEOUT_SECONDS, ASK_USER_TIMEOUT_MS, ANSWER_ACCEPTED_NOTICE, LATE_ANSWER_WINDOW_MS, createQuestionRelay, installQuestionScopeHook, registerAskUserTool, resolveUserQuestions } from './ask.js';
 export type { AskQuestionInput, AskQuestionOptionInput, AskQuestionRequest, AskUserAnswer, AttachWaitPort, QuestionRelay, QuestionRelayDeps, UserQuestionsPort } from './ask.js';
@@ -29,8 +29,10 @@ export interface ActionsDeps {
     host?: HostPorts;
     tails?: ChatTails;
     history?: ChatHistory;
+    replyMids?: ReplyMidLedger;
     userQuestions?: UserQuestionsPort;
-    injectAgent?: (event: MessageEvent) => Promise<void>;
+    injectAgent?: (event: MessageEvent, trusted?: boolean) => Promise<void>;
+    sessionInject?: (requesterChatId: ChatId, sessionId: string, text: string, nickname: string, userId: string, trusted?: boolean, sourceSessionId?: string) => Promise<void>;
     log: SessionLog;
     refForError?: (chatId: ChatId, detail: string) => string | undefined;
     now?(): number;
@@ -48,7 +50,7 @@ export interface Actions {
         role: UserRole;
     }): Promise<boolean>;
     relayCards(chatId: ChatId, content: readonly unknown[]): void;
-    installAgentScope(agentCtx: Context, chatId: ChatId): ChannelScopeCleanup;
+    installAgentScope(agentCtx: Context, chatId: ChatId, minimal?: boolean): ChannelScopeCleanup;
     forgetChat(chatId: ChatId): void;
     readonly napcatWarnings: string[];
     /** 设置热应用：通知中继的开关/回执文案与 NapCat 配置告警按新配置重读；scopeChanged 表示影响 scope 注册的配置变了，需要重装 scope。 */

@@ -34,14 +34,12 @@ export interface OutboundDeps {
     history?: ChatHistory;
     selfName?: () => string;
     skipSentRecord?: (messageId: string | undefined) => boolean;
-    wait?(ms: number): Promise<void>;
     now?(): number;
     pendingRetryMs?: number;
 }
 export declare class OutboundPipeline implements OutboundBlock {
     private readonly deps;
     private readonly now;
-    private readonly wait;
     private readonly render;
     private readonly replyMids;
     private readonly retryDelayMs;

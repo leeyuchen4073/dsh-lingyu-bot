@@ -28,7 +28,6 @@ export declare const TRACE_STAGES: {
     readonly interim: "中间消息";
     readonly notice: "通知";
     readonly inject: "事件注入";
-    readonly replay: "离线回放";
     readonly connection: "连接故障参考号";
     readonly ambient: "环境事件";
     readonly bystander: "群聊旁观";
@@ -56,7 +55,6 @@ export declare const TRACE_REASONS: {
     readonly injectHistorySkipped: "注入通道启动：已跳过历史行";
     readonly injectConsumed: "注入事件已进入真实管线";
     readonly injectIntercepted: "注入 dry-run：出站调用已拦截（未发送）";
-    readonly replayIntercepted: "回放 dry-run：出站调用已拦截（未发送）";
     readonly modelTurnError: "模型回合出错";
 };
 export declare function traceReasonOf(reason: string): string;

@@ -1,7 +1,7 @@
 /** 会话映射与生命周期：chat ↔ agent、创建/恢复/切换/退休、持久化、空闲淘汰；per-chat 写锁，停插件只摘渠道不 dispose agent。 */
 import type { Agent, AgentHandle, CreateAgentOptions, ModelSelection, ResumeAgentOptions } from '@deepseek-ai/dsh-agent';
 import type { Session, SessionId } from '@deepseek-ai/dsh-session';
-import type { AgentEventSource, AgentPresetsLike, ChatId, ChatSession, ChatSettings, ChatToolAccess, InstallChannelScope, RegistryConfig, SessionLog, SessionPersistenceLike, SessionSwitchOutcome, SwitchableSession, WorkspaceRegistryLike } from '../types.js';
+import type { AgentEventSource, AgentPresetsLike, ChatId, ChatSession, ChatSettings, ChatToolAccess, InstallChannelScope, RegistryConfig, SessionLog, SessionPersistenceLike, SessionSwitchOutcome, SwitchableSession, UserRole, WorkspaceRegistryLike } from '../types.js';
 import type { ChatPolicy } from './chat.js';
 export { MAPPING_FILE, RETIRED_FILE, SWITCHABLE_FILE, SWITCHABLE_CAP } from './mapping-store.js';
 export declare const OCCUPIED_NOTICE_INTERVAL_MS: number;
@@ -78,6 +78,8 @@ export declare class ChatRegistry {
     private get switchableByChat();
     private readonly handles;
     private readonly scopes;
+    private readonly externalAccess;
+    private readonly resuming;
     private readonly scopeRefreshNeeded;
     private readonly brokenSessions;
     private readonly pending;
@@ -101,6 +103,7 @@ export declare class ChatRegistry {
     /** 停插件：保存映射 → 摘渠道 → 清内存绑定；不 dispose agent（新实例靠 get/list 对账接管）。 */
     stop(): Promise<void>;
     private subscribe;
+    private onAgentCreated;
     private onAgentDisposed;
     private onAgentStatus;
     getSession(chatId: ChatId): ChatSession | undefined;
@@ -108,7 +111,10 @@ export declare class ChatRegistry {
     /** 回合忙闲：agent 在跑，或回合层报忙；与映射写锁无关。 */
     isBusy(chatId: ChatId): boolean;
     noteActivity(chatId: ChatId): void;
-    /** actions 工具门控：有 QQ 绑定按当前回合档位；未知/未绑定 session 一律 fail-closed（工具不可用）。 */
+    sessionAccess(sessionId: string | undefined): {
+        chatId: ChatId;
+        role: UserRole;
+    } | undefined;
     toolAccessForSession(sessionId: string | undefined): ChatToolAccess;
     getSettings(chatId: ChatId): ChatSettings;
     silenceWindows(): Array<{
@@ -118,8 +124,17 @@ export declare class ChatRegistry {
     /** /workspace 在 chat 未 live 时切换：映射里的旧会话按「退休 + 可切回」处理，避免下条消息 resume 回旧工作区。 */
     noteWorkspaceOverride(chatId: ChatId): void;
     sessionIdFromMapping(chatId: ChatId): Promise<string | undefined>;
-    /** 已有会话映射的 chat（含被空闲淘汰、下条消息会 resume 的）。 */
     mappedChatIds(): ChatId[];
+    currentSessionId(chatId: ChatId): string | undefined;
+    allSwitchableSessions(): Array<{
+        chatId: ChatId;
+        sessionId: string;
+        retiredAt: number;
+    }>;
+    isSessionArchived(sessionId: string): boolean;
+    resumeExternalSession(chatId: ChatId, sessionId: string): Promise<Agent>;
+    private attachExternal;
+    private releaseExternalSession;
     private configuredPreset;
     resolvePresetId(chatId: ChatId): Promise<string | undefined>;
     private usableCwd;

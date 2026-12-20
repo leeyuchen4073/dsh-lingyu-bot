@@ -87,6 +87,7 @@ export declare class OneBotConnection {
     /** EADDRINUSE 的 server 不会发 close：清掉死实例后每 15s 重绑；首错及每 10 分钟一条 error；stop() 是唯一出口。 */
     private scheduleReverseRetry;
     private connectForwardOnce;
+    private bindSocketHandlers;
     private onSocketClose;
     private scheduleReconnect;
     /** 失败路径分派：自愈拨号期间失败回到自愈调度，否则走重连阶梯。 */

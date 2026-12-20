@@ -5,6 +5,6 @@ export interface NapcatActionSpec {
     params: readonly string[];
     defaultAllowed?: true;
 }
-/** 顺序即默认白名单顺序：前 16 条必须与 config.napcatApiAllow 缺省值逐项一致（napcat.spec 防漂移）。 */
+/** 动作目录顺序与 defaultAllowed 标记共源；旧默认白名单测试对照这里（防漂移）。 */
 export declare const NAPCAT_ACTIONS: readonly NapcatActionSpec[];
 export declare const DEFAULT_NAPCAT_API_ALLOW: readonly string[];

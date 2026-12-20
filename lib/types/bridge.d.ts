@@ -3,21 +3,28 @@ import type { Context } from '@deepseek-ai/cordis';
 import type { ModelSelection } from '@deepseek-ai/dsh-agent';
 import type { Session } from '@deepseek-ai/dsh-session';
 import type { Config } from './config.js';
-import { ChatHistory, ChatRegistry, ChatTails, ChatTitles, InboundPipeline, OutboundPipeline, ReplyMidLedger, TurnRunner } from './chat/index.js';
-import type { AgentEventSource, AgentHost, AgentPresetsLike, ChannelScopeCleanup, ChatId, ChatPolicy, CommandCatalogLike, InboundCommand, InboundTranscriber, OutboundTransport, RegistryTiming, SessionLog, SessionPersistenceLike, SessionTitlePort, TurnSessionEvents, UserRole, WorkspaceRegistryLike, WriteGateStats } from './chat/index.js';
+import { ChatHistory, ChatRegistry, ChatTails, InboundPipeline, OutboundPipeline, ReplyMidLedger, TurnRunner } from './chat/index.js';
+import type { AgentEventSource, AgentHost, AgentPresetsLike, ChannelScopeCleanup, ChatId, ChatPolicy, CommandCatalogLike, InboundCommand, InboundTranscriber, OutboundTransport, RegistryTiming, SessionLog, SessionPersistenceLike, TurnSessionEvents, UserRole, WorkspaceRegistryLike, WriteGateStats } from './chat/index.js';
 import type { ConnectionFailureStage, ConnectionStats } from './onebot/connection.js';
 import type { ChatTarget, ForwardNode, InboundEvent, MessageSegment, StatusEvent } from './onebot/types.js';
 import { MediaStore } from './media/index.js';
 import { TraceSink } from './host/trace.js';
 import { InboundRecorder } from './host/record.js';
 import { InjectChannel } from './host/inject.js';
-import type { ReplayPipeline, ReplayPipelineOptions } from './host/replay.js';
 /** trace 回调事件（stage/ok/reason/data 交给 host 落盘；trace 关时只用于内部路由）。 */
 export interface BridgeTraceEvent {
     stage: string;
     ok?: boolean;
     reason?: string;
     data?: Record<string, unknown>;
+}
+export interface SessionTitlePort {
+    get(session: Session): {
+        source?: {
+            kind?: string;
+        };
+    } | undefined;
+    refresh(session: Session): Promise<unknown>;
 }
 /** 连接窄接口（OneBotConnection 结构兼容；测试可 mock）。 */
 export interface BridgeConnection {
@@ -36,7 +43,7 @@ export interface BridgeActions {
     commandCatalog: CommandCatalogLike;
     onCommand(command: InboundCommand): Promise<boolean>;
     /** agent scope 贡献（qq_* 工具、ask 工具、提问/审批 waterfall）；返回摘除函数。 */
-    installAgentScope(agentCtx: Context, chatId: ChatId): ChannelScopeCleanup;
+    installAgentScope(agentCtx: Context, chatId: ChatId, minimal?: boolean): ChannelScopeCleanup;
     interceptQuestionAnswer(chatId: ChatId, text: string, sender: {
         userId: string;
         role: UserRole;
@@ -87,7 +94,6 @@ export interface BridgeServices {
     outbound: OutboundPipeline;
     turn: TurnRunner;
     inbound: InboundPipeline;
-    titles: ChatTitles;
     tails: ChatTails;
     history: ChatHistory;
     call(action: string, params: Record<string, unknown>, chatId?: ChatId): Promise<unknown>;
@@ -121,9 +127,9 @@ export interface BridgeDeps {
     ledger?: ReplyMidLedger | undefined;
     traceSink?: TraceSink | undefined;
     recorder?: InboundRecorder | undefined;
-    /** 聊天记录目录；缺省 <dsh-home>/lingyu-bot/history（测试/回放可改或置空关闭）。 */
+    /** 聊天记录落盘目录；缺省空串 = 不落盘。 */
     historyDir?: string | undefined;
-    /** 映射写锁等待/重试节奏（测试注入；缺省 10s/500ms）。 */
+    /** 映射写锁等待/重试节奏；缺省 10s/500ms。 */
     registryTiming?: RegistryTiming | undefined;
 }
 export declare class ChatBridge {
@@ -132,7 +138,6 @@ export declare class ChatBridge {
     private readonly prompts;
     private readonly tails;
     private readonly history;
-    private readonly titles;
     private botNickname;
     private readonly registry;
     private readonly replyMids;
@@ -153,6 +158,7 @@ export declare class ChatBridge {
     private stopping;
     private started;
     constructor(deps: BridgeDeps);
+    private syncSessionTitle;
     /** 设置热应用：刷新回合/入站/尾巴/标题快照（policy 由 index 刷新；config 对象已原地更新）。 */
     applyConfig(config: Config): void;
     /** 设置热应用：替换 trace 落盘（开关/等级/目录变了就换一个实例）。 */
@@ -169,6 +175,7 @@ export declare class ChatBridge {
     call(action: string, params: Record<string, unknown>, chatId?: ChatId): Promise<unknown>;
     /** 命令层失败取参考号（stage=command；回合错误走 turn refForError 的 stage=agent）。 */
     refForError(chatId: ChatId, detail: string): string | undefined;
+    private connectionSummary;
     /** /doctor、健康报告与诊断包取数（连接统计、写闸门、录制/注入/追踪、故障参考号）。 */
     private healthDeps;
     /** 给 actions 的 /doctor 端口：健康报告、诊断包、参考号校验。 */
@@ -186,7 +193,18 @@ export declare class ChatBridge {
         chatId: string;
         until: number;
     }>;
-    /** 主动搭话注入：直接给该 chat 起一轮（不走 QQ 信封、不当真实用户消息）；返回是否投出。 */
+    /** 设置页策略标题下的 session id 徽标：私聊取管理员当前会话，群聊取最近活跃的群会话。 */
+    sessionBadges(): {
+        private?: {
+            chatId: string;
+            sessionId: string;
+        };
+        group?: {
+            chatId: string;
+            sessionId: string;
+        };
+    };
+    injectSession(requesterChatId: ChatId, targetSessionId: string, text: string, nickname: string, userId: string, trusted?: boolean, sourceSessionId?: string): Promise<void>;
     injectInitiative(chatId: ChatId, text: string): Promise<boolean>;
     diagnostics(): BridgeDiagnostics;
     /** 启动：挂连接事件与输入状态监听 → 回复账本/标题 → 回合块（对账活 agent、订阅 session/event、恢复 deferred、预热尾巴）。 */
@@ -198,6 +216,7 @@ export declare class ChatBridge {
     handleInbound(event: InboundEvent, opts?: {
         injected?: boolean;
         trusted?: boolean;
+        agent?: boolean;
     }): Promise<void>;
     /** 重连/启动回补（水位与防重都在 inbound）。 */
     replayMissed(): Promise<number>;
@@ -226,10 +245,3 @@ export declare class ChatBridge {
     /** agent scope：平台提示词 section + actions 贡献（工具/提问/审批/卡片）；重装前先摘旧贡献。 */
     private installChannelScope;
 }
-export interface ReplayFactoryOptions {
-    config: Config;
-    policy: ChatPolicy;
-    log?: SessionLog;
-}
-/** 离线回放管线：假 agent/连接（写操作 dry-run），真实 inbound→turn→outbound；不接 actions、不落录制。 */
-export declare function createReplayPipelineFactory(base: ReplayFactoryOptions): (options: ReplayPipelineOptions) => Promise<ReplayPipeline>;

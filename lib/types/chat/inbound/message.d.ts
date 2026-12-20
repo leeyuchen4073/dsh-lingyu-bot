@@ -78,6 +78,7 @@ export interface EnvelopeInput {
     poke: boolean;
     quoted: boolean;
     injected?: boolean;
+    injectFrom?: string;
     content: string;
 }
 export declare function composeEnvelope(input: EnvelopeInput): string;

@@ -1,6 +1,6 @@
 /** chat 块公共类型与契约。 */
 import type { Agent, AgentStatus, SessionStartSource } from '@deepseek-ai/dsh-agent';
-import type { Session, SessionId } from '@deepseek-ai/dsh-session';
+import type { SessionId } from '@deepseek-ai/dsh-session';
 import type { Context } from '@deepseek-ai/cordis';
 import type { Config } from '../config.js';
 import type { ChatTarget, InboundEvent } from '../onebot/types.js';
@@ -8,14 +8,13 @@ export type ChatId = ChatTarget;
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 export type SessionLog = (level: LogLevel, message: string) => void;
 export type UserRole = 'admin' | 'member';
-export type MemberToolTier = 'none' | 'all';
 export interface ChatPolicyConfig {
     allowFrom: readonly string[];
     groupAllowFrom: readonly string[];
     adminUsers: readonly string[];
     allowAllUsers: boolean;
     allowAllGroups: boolean;
-    memberTools: MemberToolTier;
+    memberAllowedTools: readonly string[];
     wakeNamesAdmin: readonly string[];
     wakeNamesMember: readonly string[];
     autoSteerPolicy: 'admin' | 'all';
@@ -32,7 +31,7 @@ export type ChatAdmission = {
 export interface ChatToolAccess {
     role: UserRole | undefined;
     admin: boolean;
-    allTools: boolean;
+    allowedTools: ReadonlySet<string>;
     memberTier: boolean;
 }
 export interface ChatSession {
@@ -87,7 +86,7 @@ export type SessionSwitchOutcome = {
     message: string;
 };
 export type ChannelScopeCleanup = () => void;
-export type InstallChannelScope = (agentCtx: Context, chatId: ChatId) => ChannelScopeCleanup;
+export type InstallChannelScope = (agentCtx: Context, chatId: ChatId, minimal?: boolean) => ChannelScopeCleanup;
 export interface AgentEventSource {
     on(event: 'agent/created', listener: (payload: {
         agent: Agent;
@@ -100,14 +99,6 @@ export interface AgentEventSource {
         agent: Agent;
         status: AgentStatus;
     }) => void): () => void;
-}
-export interface SessionTitlePort {
-    get(session: Session): {
-        source?: {
-            kind?: string;
-        };
-    } | undefined;
-    refresh(session: Session): Promise<unknown>;
 }
 export interface SessionReadHandleLike {
     readonly header: {
@@ -139,6 +130,7 @@ export interface WorkspaceRegistryLike {
         path?: string;
         title?: string;
     }>;
+    archivedSessionIds?: readonly string[];
 }
 export interface AgentPresetsLike {
     readonly defaultId: string;
@@ -154,6 +146,7 @@ export interface TurnInput {
     text: string;
     role: UserRole;
     userMessage?: boolean;
+    fromRealUser?: boolean;
     nickname?: string;
     senderId?: string;
     messageId?: string;

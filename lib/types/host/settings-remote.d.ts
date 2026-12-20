@@ -2,14 +2,15 @@ import type { Context } from '@deepseek-ai/cordis';
 import type { SettingsFieldText, SettingsGroupMeta, SettingsNoticeMeta } from '../config.js';
 import type { AccessibilityState, AccessibilityVerdict } from '../platform/index.js';
 import type { SettingsStore } from '../settings-store.js';
+import type { QqLoginState } from './napcat-login.js';
 export declare const ENTRY_ID = "dsh-lingyu-bot";
 export declare const NAMESPACE = "lingyuSettings";
-export declare const REMOTE_EFFECT = "restart";
 export declare const EDIT_FAILED_CODE = "lingyu-settings/edit-failed";
 export declare const CONFLICT_CODE = "lingyu-settings/conflict";
 export declare const ALL_KEYS: readonly string[];
 export declare const SCHEMA_DEFAULTS: Readonly<Record<string, unknown>>;
 export declare const SECRET_KEYS: readonly string[];
+export declare const SECRET_MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022";
 export declare const NOTICE_KEYS: readonly string[];
 export interface ClientFieldMeta extends SettingsFieldText {
     key: string;
@@ -24,6 +25,8 @@ export interface ClientFieldMeta extends SettingsFieldText {
     split?: 'line';
     oneLine?: boolean;
     pair?: boolean;
+    noteCountKey?: string;
+    noteSampleKeys?: string[];
     fullWidth?: boolean;
     dividerBefore?: boolean;
     noDivider?: boolean;
@@ -31,9 +34,12 @@ export interface ClientFieldMeta extends SettingsFieldText {
     appliesOn?: 'newSession';
     standalone?: boolean;
     workspace?: boolean;
+    modeKey?: string;
+    scanKey?: string;
     range?: [number, number | null];
     readOnly?: boolean;
     countdown?: boolean;
+    copyable?: boolean;
     en?: SettingsFieldText;
 }
 export interface ClientGroupMeta {
@@ -41,6 +47,7 @@ export interface ClientGroupMeta {
     title: string;
     enTitle: string;
     headerless?: boolean;
+    notices?: boolean;
     sections?: SettingsGroupMeta['sections'];
     fields: ClientFieldMeta[];
 }
@@ -49,27 +56,30 @@ export interface ClientSettingsMeta {
     notices: SettingsNoticeMeta[];
     numberRange: Record<string, [number, number | null]>;
     defaults: Record<string, unknown>;
-    secretKeys: string[];
-    noticeKeys: string[];
 }
 export interface SilentChatField {
     chatId: string;
     until: number;
 }
-export declare function settingsClientMeta(silentChats?: readonly SilentChatField[]): ClientSettingsMeta;
+export declare function settingsClientMeta(silentChats?: readonly SilentChatField[], sessionBadges?: SessionBadges): ClientSettingsMeta;
+export interface SessionBadgeEntry {
+    chatId: string;
+    sessionId: string;
+}
+export interface SessionBadges {
+    private?: SessionBadgeEntry;
+    group?: SessionBadgeEntry;
+}
 export interface SettingsSnapshot {
     revision: number;
     entryActive: boolean;
     config: Record<string, unknown>;
-    secrets: Array<{
-        path: string[];
-        set: boolean;
-    }>;
-    groups: Record<string, string[]>;
-    effect: typeof REMOTE_EFFECT;
     meta: ClientSettingsMeta;
     activeTurns: string[];
-    accessibilityVerdict?: string;
+    accessibilityPending?: boolean;
+    webuiLoginUrl?: string;
+    pluginVersion?: string;
+    platform?: string;
 }
 export interface SettingsDeps {
     activeTurns?: () => readonly string[];
@@ -79,6 +89,7 @@ export interface SettingsDeps {
     };
     entryActive?: boolean;
     silentChats?: () => SilentChatField[];
+    sessionBadges?: () => SessionBadges;
 }
 export interface WorkspaceSummary {
     id: string;
@@ -107,16 +118,11 @@ export declare function listWorkspaces(registry: WorkspaceRegistryLike | undefin
 export declare function restartHost(): {
     restarting: boolean;
 };
-export declare function createSettingsMethods(deps?: SettingsDeps, store?: SettingsStore): {
-    getSettings(): Promise<SettingsSnapshot> | SettingsSnapshot;
-    updateSettings(patch: unknown, expectedRevision?: number): Promise<SettingsSnapshot>;
-    listWorkspaces(): Promise<WorkspaceListResult>;
-    getAccessibilityState(): Promise<AccessibilityState>;
-    restartHost(): {
-        restarting: boolean;
-    };
-};
 declare const BaseService: new (ctx: Context, name: string) => object;
+export declare function withAgentPresetOptions(snapshot: SettingsSnapshot, presets: readonly {
+    id: string;
+    name?: string;
+}[], defaultId?: string): SettingsSnapshot;
 declare class LingyuSettingsService extends BaseService {
     static inject: string[];
     private readonly ownerCtx;
@@ -129,6 +135,8 @@ declare class LingyuSettingsService extends BaseService {
     restartHost(): Promise<{
         restarting: boolean;
     }>;
+    getQqLoginState(): Promise<QqLoginState>;
+    refreshQqLoginQrcode(): Promise<QqLoginState>;
 }
 export default LingyuSettingsService;
 export { LingyuSettingsService };

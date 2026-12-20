@@ -26,10 +26,6 @@ export interface FontManagerDeps {
     /** 无 CJK 家族时的系统字体扫描目录 / Noto SC TTC 路径；默认值含 Android 的 /system/fonts、/product/fonts 等。 */
     systemFontDirs?: readonly string[];
     notoFiles?: readonly string[];
-    /** 测试注入；默认惰性 require('fontkit')。 */
-    loadFontkit?: () => FontkitModule | undefined;
-    /** 只测家族解析时关掉「实画 中/国 看墨迹」校验；真机渲染保持开启。 */
-    verifyInk?: boolean;
 }
 export declare const SYSTEM_FONT_DIRS: string[];
 export declare const NOTO_SC_TTC_FILES: string[];

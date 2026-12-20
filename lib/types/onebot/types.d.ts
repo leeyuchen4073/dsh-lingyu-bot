@@ -24,6 +24,8 @@ export interface MessageEvent {
     time: number;
     nickname: string;
     segments: MessageSegment[];
+    agentInjected?: boolean;
+    injectFrom?: string;
 }
 /** 语义化通知种类；未列出的 OneBot 通知/请求在协议层忽略。 */
 export type NoticeKind = 'poke' | 'recall' | 'member_join' | 'member_leave' | 'group_admin' | 'group_ban' | 'group_card' | 'friend_add' | 'group_upload';
@@ -85,5 +87,3 @@ export type ForwardWireNode = {
         content: MessageSegment[];
     };
 };
-/** 常用动作名；扩展动作按字符串透传（callApi 不限制）。 */
-export type ActionName = 'send_msg' | 'send_private_msg' | 'send_group_msg' | 'send_forward_msg' | 'send_private_forward_msg' | 'get_msg' | 'delete_msg' | 'get_image' | 'get_record' | 'get_file' | 'get_forward_msg' | 'get_group_msg_history' | 'get_friend_msg_history' | 'get_group_member_list' | 'get_group_member_info' | 'get_stranger_info' | 'get_group_file_url' | 'get_private_file_url' | 'get_status' | 'get_login_info' | 'send_poke' | 'set_msg_emoji_like' | 'set_input_status' | 'ocr_image' | (string & {});

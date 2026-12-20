@@ -2,7 +2,6 @@ import type { ChatId, SessionLog } from '../types.js';
 import type { TurnTraceEvent } from './events.js';
 import type { NoticeTexts } from './notices.js';
 export declare const DEFERRED_REGISTRY_FILE = "deferred-delivery.jsonl";
-export declare const DEFAULT_DEFERRED_TIMEOUT_MS = 600000;
 export declare const DEFERRED_MAX_SEND_ATTEMPTS = 3;
 export declare const DEFERRED_RETRY_BACKOFF_MS: readonly number[];
 export declare const DEFERRED_MAX_ENTRIES = 200;

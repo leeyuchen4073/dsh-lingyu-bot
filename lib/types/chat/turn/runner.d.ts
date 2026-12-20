@@ -3,7 +3,6 @@ import type { Config } from '../../config.js';
 import type { ChatPolicy } from '../session/chat.js';
 import type { ChatTails } from '../session/chat-tails.js';
 import type { ChatRegistry } from '../session/registry.js';
-import type { ChatTitles } from '../session/title.js';
 import type { ChatId, OutboundBlock, SessionLog, TurnBlock, TurnDispatchResult, TurnInput, UserRole } from '../types.js';
 import type { TurnSessionEvents, TurnTraceEvent } from './events.js';
 import { InteractionStore } from './interaction.js';
@@ -14,7 +13,7 @@ declare module '@deepseek-ai/dsh-llm' {
         };
     }
 }
-type TurnConfigKeys = 'newMessagePolicy' | 'autoSteerPolicy' | 'memberTools' | 'hostTurnSilent' | 'chatTailsEnabled' | 'sendErrorNotice' | 'interimMessages' | 'interimRecallMs' | 'interimRecall' | 'deferredTimeoutMs' | 'notices' | 'stateDir' | 'promptStyle';
+type TurnConfigKeys = 'newMessagePolicy' | 'autoSteerPolicy' | 'hostTurnSilent' | 'chatTailsEnabled' | 'firstMessageAsUser' | 'titleSyncEnabled' | 'sendErrorNotice' | 'interimMessages' | 'interimRecallMs' | 'interimRecall' | 'deferredTimeoutMs' | 'notices' | 'stateDir' | 'promptStyle';
 export type TurnConfig = Pick<Config, TurnConfigKeys>;
 export interface TurnDeps {
     config: TurnConfig;
@@ -23,7 +22,6 @@ export interface TurnDeps {
     policy: ChatPolicy;
     sessionEvents: TurnSessionEvents;
     log: SessionLog;
-    titles?: ChatTitles;
     tails?: ChatTails;
     trace?(chatId: ChatId, event: TurnTraceEvent): void;
     flushSession?(session: Session): Promise<unknown>;
@@ -31,6 +29,7 @@ export interface TurnDeps {
     relayCards?(chatId: ChatId, content: readonly unknown[]): void;
     refForError?(chatId: ChatId, message: string): string | undefined;
     onReaction?(chatId: ChatId, messageId: string): void;
+    onUserTurn?(chatId: ChatId): void;
     isStopping?(): boolean;
     now?(): number;
     schedule?(fn: () => void, ms: number): unknown;
@@ -66,6 +65,8 @@ export declare class TurnRunner implements TurnBlock {
     private resetTurn;
     private clearRuntime;
     private chat;
+    private sessionLogState;
+    private inboxHasUserMessage;
     private canSteer;
     private followUp;
     private userMessage;

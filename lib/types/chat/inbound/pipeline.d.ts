@@ -9,7 +9,7 @@ import type { ChatHistory } from '../session/chat-history.js';
 import type { ChatId, ChatSettings, InboundBlock, SessionLog, TurnBlock, UserRole } from '../types.js';
 import type { InboundTraceEvent, InboundTranscriber } from './message.js';
 import type { InboundTimers } from './queue.js';
-export type InboundConfig = Pick<Config, 'stateDir' | 'promptStyle' | 'botQQ' | 'ignoreSelf' | 'requireMention' | 'replyCountsAsMention' | 'atAllCountsAsMention' | 'unknownCommand' | 'gifFramesEnabled' | 'pokeEnabled' | 'inboxQueueEnabled' | 'inboundMergeEnabled' | 'inboxQueueDelayMs' | 'inboxQueueMaxWaitMs' | 'rateLimitPerMinute' | 'dedupWindowSeconds' | 'bystanderEnabled' | 'bystanderCapacity' | 'bystanderTopics' | 'bystanderCooldownMinutes' | 'bystanderDailyLimit' | 'inboundFileMaxBytes' | 'notices'>;
+export type InboundConfig = Pick<Config, 'stateDir' | 'promptStyle' | 'botQQ' | 'ignoreSelf' | 'requireMention' | 'replyCountsAsMention' | 'atAllCountsAsMention' | 'unknownCommand' | 'gifFramesEnabled' | 'inboxQueueEnabled' | 'inboundMergeEnabled' | 'inboxQueueDelayMs' | 'inboxQueueMaxWaitMs' | 'rateLimitPerMinute' | 'dedupWindowSeconds' | 'bystanderEnabled' | 'bystanderCapacity' | 'bystanderTopics' | 'bystanderCooldownMinutes' | 'bystanderDailyLimit' | 'inboundFileMaxBytes' | 'notices'>;
 export interface InboundCommand {
     name: string;
     rawName: string;
@@ -28,7 +28,7 @@ export interface CommandCatalogLike {
         adminOnly: boolean;
     } | undefined;
 }
-export declare const DEFAULT_INBOUND_COMMANDS: readonly ["new", "stop", "steer", "model", "workspace", "preset", "session", "status", "doctor", "retry", "id", "ver", "ocr", "silent", "mode", "plan", "permission", "goal", "help"];
+export declare const DEFAULT_INBOUND_COMMANDS: readonly ["new", "stop", "steer", "model", "workspace", "preset", "session", "status", "doctor", "retry", "id", "ver", "ocr", "silent", "initiative", "mode", "plan", "permission", "goal", "help"];
 export declare const DEFAULT_COMMAND_CATALOG: CommandCatalogLike;
 export interface InboundRegistryLike {
     getSettings(chatId: ChatId): ChatSettings;
@@ -68,7 +68,6 @@ export interface InboundDeps {
     now?(): number;
     timers?: InboundTimers;
 }
-export declare const DEFAULT_DEDUP_WINDOW_SECONDS = 300;
 export declare const DEDUP_MAX_ENTRIES = 4096;
 export declare const RATE_LIMIT_NOTICE_TEXT = "\u23F3 \u6D88\u606F\u592A\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002";
 export declare class InboundPipeline implements InboundBlock {
@@ -93,6 +92,7 @@ export declare class InboundPipeline implements InboundBlock {
     handleEvent(event: InboundEvent, opts?: {
         injected?: boolean;
         trusted?: boolean;
+        agent?: boolean;
     }): Promise<void>;
     replayMissed(): Promise<number>;
     stop(): Promise<void>;

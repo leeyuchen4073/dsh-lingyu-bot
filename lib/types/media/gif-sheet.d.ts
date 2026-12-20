@@ -11,11 +11,8 @@ export interface GifSheetResult {
     rows: number;
     output: string;
 }
-export type GifSheetFn = (input: string, output: string) => Promise<unknown>;
 export interface GifFramesNoteOptions {
     enabled: boolean;
-    /** 测试注入点；生产用 gifSheet。 */
-    sheet?: GifSheetFn;
 }
 /** 解 GIF 并拼图；任何失败都抛错，静默降级在 gifFramesNote。 */
 export declare function gifSheet(input: string, output: string): Promise<GifSheetResult>;

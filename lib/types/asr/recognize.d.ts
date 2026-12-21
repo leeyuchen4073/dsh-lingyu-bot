@@ -31,6 +31,14 @@ export interface SpeechToTextLike {
             readonly id: string;
             readonly preparation?: {
                 readonly phase: string;
+                readonly message?: string;
+                readonly download?: {
+                    readonly resource?: string;
+                    readonly source?: string;
+                    readonly reason?: string;
+                    readonly code?: string;
+                    readonly status?: number;
+                };
             };
         }[];
         readonly selection: {

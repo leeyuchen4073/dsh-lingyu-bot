@@ -1,28 +1,10 @@
 import type { CanvasApi, FontManager } from './fonts.js';
-import type { LayoutCtx } from './layout.js';
-import type { BlockElement } from './parse.js';
 export declare const CARD_WIDTH = 800;
 export declare const BODY_FONT_SIZE = 26;
-export declare const COLORS: {
-    topbar: string;
-    titleLine: string;
-    quote: string;
-    codeBlockBg: string;
-    codeCapsuleBg: string;
-    codeCapsuleOutline: string;
-    codeCapsuleText: string;
-    tableHeaderBg: string;
-    tableAltRowBg: string;
-    tableGrid: string;
-    footerGrey: string;
-    footerBrand: string;
-    ink: string;
-    white: string;
-};
 export interface T2iOptions {
     /** 顶栏标题（如 "To 昵称"）；缺省或空串不画顶栏。 */
     title?: string;
-    /** 页脚品牌：`Powered by <brand>`；默认 "dsh"。 */
+    /** 页脚品牌：`Powered by <brand>`；留空默认 "灵雨机器人"。 */
     footerBrand?: string;
     /** 额外注册的字体文件 / 优先家族 / 代码等宽家族。 */
     fontFiles?: readonly string[];
@@ -54,7 +36,5 @@ export declare class CardPainter {
      */
     drawRuns(text: string, x: number, y: number, size: number, fill: string, code: boolean, skipEmoji?: boolean): number;
 }
-/** 画一个块元素；返回值与 elementHeight 的预算逐项一致。 */
-export declare function renderElement(card: CardPainter, el: BlockElement, ctx: LayoutCtx, x: number, y: number): number;
 /** 解析 → 量高 → 画顶栏 / 各块 / 页脚 → PNG。空文本由 index 拦截。 */
 export declare function paintCard(text: string, options: T2iOptions, font: FontManager, canvasApi: CanvasApi): PaintedCard;

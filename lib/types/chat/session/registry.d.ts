@@ -142,6 +142,7 @@ export declare class ChatRegistry {
     /** 宿主没配默认工作区时用宿主工作区里默认的那个（标题 default-workspace）或第一个；拿不到就 undefined。 */
     private hostDefaultCwd;
     private enqueueMapping;
+    private pruneSwitchable;
     /** 拿一个 chat 的会话绑定（活 agent → resume 短重试 → 新建）；同 chat 并发合并，等待 per-chat 不堵其它 chat。 */
     ensureSession(chatId: ChatId, nickname?: string): Promise<ChatSession>;
     private touch;

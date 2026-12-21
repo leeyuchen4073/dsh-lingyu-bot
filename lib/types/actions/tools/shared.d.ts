@@ -14,12 +14,9 @@ export declare const CHAT_ID: {
 };
 export declare const CHAT_ID_FORMAT: {
     readonly type: "string";
-    readonly description: "目标会话，格式 private:<QQ号> 或 group:<群号>；省略时默认当前会话";
+    readonly description: "目标会话 private:<QQ号> 或 group:<群号>；省略=当前";
 };
-export declare const textOut: (text: string) => {
-    type: "text";
-    text: string;
-}[];
+export declare const IMAGE_MAX: number;
 export declare const textOutput: (schema: Record<string, unknown>, render: (value: any) => string) => {
     schema: Record<string, unknown>;
     render: (_args: unknown, value: unknown) => {
@@ -31,3 +28,4 @@ export declare const sessionIdOf: (exec: ToolRunContextLike | undefined) => stri
 export declare function resolveChat(deps: {
     registry: Pick<ChatRegistry, 'chatForSession' | 'toolAccessForSession'>;
 }, exec: ToolRunContextLike, chatIdArg: unknown): ChatId;
+export declare function fencedMediaFile(path: string, maxBytes: number, allowedRoots: string[]): Promise<string>;

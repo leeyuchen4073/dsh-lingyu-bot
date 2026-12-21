@@ -30,7 +30,6 @@ export declare function inlineLines(content: string, ctx: LayoutCtx, budget: num
 export declare function codeLines(content: string, ctx: LayoutCtx): string[];
 export declare const TABLE_MARGIN_X = 10;
 export declare const TABLE_COL_GAP = 4;
-export declare const TABLE_PAD_X = 10;
 export declare const TABLE_CELL_PAD_Y = 6;
 export declare const TABLE_LINE_STEP = 14;
 export interface TableLayout {

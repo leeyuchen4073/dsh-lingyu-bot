@@ -35,8 +35,13 @@ export { BystanderTracker, BYSTANDER_DEFAULTS, OPPORTUNISTIC_ACTIVE_WINDOW_SECON
 export type { BystanderEntry, BystanderSettings, BystanderTrigger } from './inbound/bystander.js';
 export { PokeHandler, POKE_THROTTLE_KEEP_MS, POKE_THROTTLE_MAX, POKE_THROTTLE_MS } from './inbound/poke.js';
 export type { PokeHandlerOptions, PokeResult } from './inbound/poke.js';
-export { RESTRICTED_PREFIX, VOICE_TURN_PREFIX, buildBody, buildDirectMessagePrefix, buildGroupMessagePrefix, buildPlainDirectHeader, buildPlainGroupHeader, buildPlainGroupPokeHeader, buildPlainPokeHeader, composeEnvelope, detectExplicitMention, detectMention, detectWakeName, displayNameOf, expandForward, expandQuote, faceDisplay, formatClock, formatShortClock, indentPlainBody, neutralizeEnvelopeTags, numericReplyId, parseInbound, parsePlainEnvelope, sanitizeNickname, stripLeadingBotMention, wrapPlainMessage, wrapUserMessage, } from './inbound/message.js';
-export type { EnvelopeInput, ExpandContext, ForwardExpansion, InboundMediaRef, InboundTraceEvent, InboundTranscriber, ParsedInbound, } from './inbound/message.js';
+export { detectExplicitMention, detectMention, detectWakeName, faceDisplay, numericReplyId, parseInbound, stripLeadingBotMention, } from './inbound/parse.js';
+export { RESTRICTED_PREFIX, buildDirectMessagePrefix, buildGroupMessagePrefix, buildPlainDirectHeader, buildPlainGroupHeader, buildPlainGroupPokeHeader, buildPlainPokeHeader, composeEnvelope, displayNameOf, formatClock, formatShortClock, indentPlainBody, neutralizeEnvelopeTags, sanitizeNickname, wrapPlainMessage, wrapUserMessage, } from './inbound/format.js';
+export { buildBody, expandForward, expandQuote } from './inbound/expand.js';
+export { parsePlainEnvelope } from '../shared/plain-envelope.js';
+export type { InboundMediaRef, ParsedInbound } from './inbound/parse.js';
+export type { EnvelopeInput } from './inbound/format.js';
+export type { ExpandContext, ForwardExpansion, InboundTraceEvent, InboundTranscriber } from './inbound/expand.js';
 export { ACTION_AUDIT_FILE, DEFAULT_ACTION_RATE_PER_DAY, DEFAULT_ACTION_RATE_PER_MINUTE, OutboundPipeline, PENDING_RETRY_MS, PENDING_SEND_MAX, PENDING_SEND_TTL_MS, } from './outbound/delivery.js';
 export type { OutboundConfig, OutboundDeps, OutboundTraceEvent, OutboundTransport } from './outbound/delivery.js';
 export { FORWARD_BLOCK_RE, SEGMENTS_INTERVAL_MAX_MS, SILENCE_TOKEN, bubbleGapMs, clampSegmentsInterval, cleanOutboundText, collapseRepeats, cutLeakedEnvelope, cutPlainEcho, extractForwardBlocks, filterBlankTextSegments, isAsideOnly, isPlainHeader, isSilenceText, sanitizeAcpSegments, scanSensitive, scrubLeftoverMarkers, splitAtSegments, splitBubbles, stripAcpNoise, stripBoundaryLeakage, stripMarkdown, } from './outbound/text.js';

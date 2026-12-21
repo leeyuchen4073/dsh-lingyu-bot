@@ -8,6 +8,7 @@ export interface QqLoginState {
     isLogin?: boolean;
     loginPhase?: string;
     loginError?: string;
+    qrError?: string;
     qr?: QqLoginQr;
     error?: string;
     connected?: boolean;

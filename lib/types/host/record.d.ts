@@ -1,9 +1,6 @@
 import type { InboundEvent } from '../onebot/types.js';
 export declare const INBOX_FILE = "qq-inbox.jsonl";
 export declare function inboxRotatedFile(generation: number): string;
-export declare const INBOX_MAX_BYTES: number;
-export declare const INBOX_KEEP_ROTATED = 2;
-export declare const INBOX_WRITE_WARN_WINDOW_MS: number;
 export interface InboxDecision {
     stage: string;
     ok: boolean;

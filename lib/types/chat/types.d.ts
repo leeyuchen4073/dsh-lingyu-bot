@@ -150,7 +150,6 @@ export interface TurnInput {
     nickname?: string;
     senderId?: string;
     messageId?: string;
-    voiceTurn?: boolean;
     reactionMessageId?: string;
     steerable?: boolean;
     bystander?: boolean;

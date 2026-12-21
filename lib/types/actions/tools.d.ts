@@ -20,5 +20,6 @@ export interface ToolDeps {
     wait?(ms: number): Promise<void>;
     now?(): number;
     napcat?: NapcatRules;
+    onSilentChanged?(chatId: ChatId): void;
 }
 export declare function registerTools(agentCtx: Context, deps: ToolDeps, ownerChatId?: ChatId, only?: readonly string[]): () => void;

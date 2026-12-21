@@ -76,6 +76,7 @@ export declare class TurnRunner implements TurnBlock {
     private onTurnStart;
     private onAssistantMessage;
     private onTurnEnd;
+    private sendDeferredReply;
     private sendTurnReply;
     private suppressTurnReply;
     private notify;

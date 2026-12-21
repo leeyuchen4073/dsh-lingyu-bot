@@ -7,7 +7,7 @@ import { SeenChatStore } from '../session/startup-replay.js';
 import { type ChatPolicy } from '../session/chat.js';
 import type { ChatHistory } from '../session/chat-history.js';
 import type { ChatId, ChatSettings, InboundBlock, SessionLog, TurnBlock, UserRole } from '../types.js';
-import type { InboundTraceEvent, InboundTranscriber } from './message.js';
+import type { InboundTraceEvent, InboundTranscriber } from './expand.js';
 import type { InboundTimers } from './queue.js';
 export type InboundConfig = Pick<Config, 'stateDir' | 'promptStyle' | 'botQQ' | 'ignoreSelf' | 'requireMention' | 'replyCountsAsMention' | 'atAllCountsAsMention' | 'unknownCommand' | 'gifFramesEnabled' | 'inboxQueueEnabled' | 'inboundMergeEnabled' | 'inboxQueueDelayMs' | 'inboxQueueMaxWaitMs' | 'rateLimitPerMinute' | 'dedupWindowSeconds' | 'bystanderEnabled' | 'bystanderCapacity' | 'bystanderTopics' | 'bystanderCooldownMinutes' | 'bystanderDailyLimit' | 'inboundFileMaxBytes' | 'notices'>;
 export interface InboundCommand {
@@ -69,7 +69,7 @@ export interface InboundDeps {
     timers?: InboundTimers;
 }
 export declare const DEDUP_MAX_ENTRIES = 4096;
-export declare const RATE_LIMIT_NOTICE_TEXT = "\u23F3 \u6D88\u606F\u592A\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u3002";
+export declare const RATE_LIMIT_NOTICE_TEXT: "⏳ 消息太频繁，请稍后再试。";
 export declare class InboundPipeline implements InboundBlock {
     private cfg;
     private readonly deps;
@@ -101,10 +101,16 @@ export declare class InboundPipeline implements InboundBlock {
     private ensureSeen;
     private selfIdOf;
     private handleNotice;
+    private handlePoke;
     private recordHistory;
+    private recordInboundMessage;
+    private resolveMention;
+    private composeContent;
+    private tryAnswerHooks;
     private processMessage;
     private holdSilentMessage;
     private scheduleSilentBacklog;
+    refreshSilentBacklog(chatId: ChatId): void;
     private flushSilentBacklog;
     private commandParts;
     private consumeCommand;

@@ -44,6 +44,7 @@ export declare class InboundQueue {
     }): void;
     push(event: MessageEvent): Promise<void>;
     stop(): void;
+    private releaseSlot;
     private flush;
     private full;
     private enqueue;

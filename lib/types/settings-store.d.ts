@@ -9,5 +9,4 @@ export interface SettingsStore {
     onChange(listener: (next: SettingsData) => void): () => void;
 }
 export declare function createSettingsStore(path: string): SettingsStore;
-export declare const SETTINGS_PATH: string;
 export declare const settingsStore: SettingsStore;

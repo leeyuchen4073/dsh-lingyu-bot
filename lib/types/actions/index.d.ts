@@ -35,6 +35,7 @@ export interface ActionsDeps {
     sessionInject?: (requesterChatId: ChatId, sessionId: string, text: string, nickname: string, userId: string, trusted?: boolean, sourceSessionId?: string) => Promise<void>;
     log: SessionLog;
     refForError?: (chatId: ChatId, detail: string) => string | undefined;
+    onSilentChanged?: (chatId: ChatId) => void;
     now?(): number;
     wait?(ms: number): Promise<void>;
 }

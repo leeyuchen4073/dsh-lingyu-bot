@@ -22,6 +22,10 @@ export declare function extractForwardBlocks(text: string, defaultName: string):
     nodes: ForwardBlockNode[];
 };
 export declare function scanSensitive(text: string, patterns: readonly string[]): string[];
+export declare function textOfContentBlocks(content: readonly {
+    type?: string;
+    text?: string;
+}[] | undefined): string;
 export declare const SILENCE_TOKEN = "[[\u4E0D\u56DE]]";
 export declare function isSilenceText(text: string): boolean;
 export declare function splitAtSegments(text: string): OutboundSegment[];

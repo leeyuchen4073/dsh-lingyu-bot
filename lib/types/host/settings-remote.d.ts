@@ -1,5 +1,5 @@
 import type { Context } from '@deepseek-ai/cordis';
-import type { SettingsFieldText, SettingsGroupMeta, SettingsNoticeMeta } from '../config.js';
+import type { SettingsFieldText, SettingsGroupMeta, SettingsNoticeMeta } from '../settings-meta.js';
 import type { AccessibilityState, AccessibilityVerdict } from '../platform/index.js';
 import type { SettingsStore } from '../settings-store.js';
 import type { QqLoginState } from './napcat-login.js';
@@ -18,6 +18,7 @@ export interface ClientFieldMeta extends SettingsFieldText {
     type: 'boolean' | 'number' | 'string' | 'stringArray' | 'enum' | 'secret';
     label: string;
     options?: string[];
+    emptyOption?: string;
     showIf?: {
         key: string;
         value: string | boolean | readonly (string | boolean)[];
@@ -27,7 +28,6 @@ export interface ClientFieldMeta extends SettingsFieldText {
     pair?: boolean;
     noteCountKey?: string;
     noteSampleKeys?: string[];
-    fullWidth?: boolean;
     dividerBefore?: boolean;
     noDivider?: boolean;
     hideLabel?: boolean;
@@ -36,6 +36,8 @@ export interface ClientFieldMeta extends SettingsFieldText {
     workspace?: boolean;
     modeKey?: string;
     scanKey?: string;
+    asTitle?: boolean;
+    passwordInput?: boolean;
     range?: [number, number | null];
     readOnly?: boolean;
     countdown?: boolean;
@@ -48,6 +50,7 @@ export interface ClientGroupMeta {
     enTitle: string;
     headerless?: boolean;
     notices?: boolean;
+    noticeExtraKeys?: string[];
     sections?: SettingsGroupMeta['sections'];
     fields: ClientFieldMeta[];
 }
@@ -56,11 +59,13 @@ export interface ClientSettingsMeta {
     notices: SettingsNoticeMeta[];
     numberRange: Record<string, [number, number | null]>;
     defaults: Record<string, unknown>;
+    resetKeepKeys: string[];
 }
 export interface SilentChatField {
     chatId: string;
     until: number;
 }
+export declare function insertAfter(fields: ClientFieldMeta[], anchorKey: string, inserted: ClientFieldMeta[]): void;
 export declare function settingsClientMeta(silentChats?: readonly SilentChatField[], sessionBadges?: SessionBadges): ClientSettingsMeta;
 export interface SessionBadgeEntry {
     chatId: string;
@@ -108,15 +113,23 @@ export interface WorkspaceLike {
 export interface WorkspaceRegistryLike {
     list(): readonly WorkspaceLike[];
 }
-export declare function validatePatch(patch: unknown): Record<string, unknown>;
 export declare function getSettings(deps?: SettingsDeps, store?: SettingsStore): SettingsSnapshot;
+export declare function validatePatch(patch: unknown): Record<string, unknown>;
 export declare function describeEditFailure(cause: unknown): string;
 export declare function updateSettings(patch: unknown, expectedRevision?: number, deps?: SettingsDeps, store?: SettingsStore): Promise<SettingsSnapshot>;
 export declare function applyAndroidAccessibility(enabled: boolean, service?: string): Promise<AccessibilityVerdict>;
 export declare function getAccessibilityState(service?: string): Promise<AccessibilityState>;
 export declare function listWorkspaces(registry: WorkspaceRegistryLike | undefined): WorkspaceListResult;
-export declare function restartHost(): {
+export declare function hotReloadHost(ctx?: {
+    get(key: string): unknown;
+}): Promise<{
     restarting: boolean;
+    hot?: boolean;
+    reason?: string;
+}>;
+export declare function restartHost(platform?: string, argv0?: string): {
+    restarting: boolean;
+    reason?: string;
 };
 declare const BaseService: new (ctx: Context, name: string) => object;
 export declare function withAgentPresetOptions(snapshot: SettingsSnapshot, presets: readonly {
@@ -129,11 +142,20 @@ declare class LingyuSettingsService extends BaseService {
     constructor(ctx: Context);
     private deps;
     getSettings(): Promise<SettingsSnapshot>;
+    getActiveTurns(): Promise<{
+        activeTurns: string[];
+    }>;
     updateSettings(patch: unknown, expectedRevision?: number): Promise<SettingsSnapshot>;
     getAccessibilityState(): Promise<AccessibilityState>;
     listWorkspaces(): Promise<WorkspaceListResult>;
     restartHost(): Promise<{
         restarting: boolean;
+        reason?: string;
+    }>;
+    reloadPlugin(): Promise<{
+        restarting: boolean;
+        hot?: boolean;
+        reason?: string;
     }>;
     getQqLoginState(): Promise<QqLoginState>;
     refreshQqLoginQrcode(): Promise<QqLoginState>;

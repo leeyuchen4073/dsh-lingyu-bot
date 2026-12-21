@@ -17,6 +17,7 @@ export interface AccessibilityOptions {
 export interface SyncAndroidAccessibilityOptions extends AccessibilityOptions {
     enabled: boolean;
 }
+export declare const hostFromPath: (path: string) => string | undefined;
 export declare function accessibilitySyncPending(): boolean;
 export declare function syncAndroidAccessibility(options: SyncAndroidAccessibilityOptions): Promise<AccessibilityVerdict>;
 export declare function getAccessibilityState(options?: AccessibilityOptions): Promise<AccessibilityState>;

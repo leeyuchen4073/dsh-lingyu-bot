@@ -7,28 +7,12 @@ export interface FontConfig {
     fontFamilies?: readonly string[];
     monoFamilies?: readonly string[];
 }
-interface FontkitFace {
-    postscriptName?: string;
-    characterSet: Iterable<number>;
-    glyphForCodePoint(cp: number): unknown;
-    createSubset(): {
-        includeGlyph(glyph: unknown): void;
-        encode(): Buffer;
-    };
-}
-export interface FontkitModule {
-    openSync(path: string): {
-        fonts?: FontkitFace[];
-    };
-}
 export interface FontManagerDeps {
     canvas: CanvasApi;
-    /** 无 CJK 家族时的系统字体扫描目录 / Noto SC TTC 路径；默认值含 Android 的 /system/fonts、/product/fonts 等。 */
+    /** 系统字体枚举不到中文时的扫描目录；默认值含 Android 的 /system/fonts、/product/fonts 等。 */
     systemFontDirs?: readonly string[];
-    notoFiles?: readonly string[];
 }
 export declare const SYSTEM_FONT_DIRS: string[];
-export declare const NOTO_SC_TTC_FILES: string[];
 /** 首次渲染时才加载原生 canvas（require 自身有缓存）；缺失/坏掉时抛错，由 index 转成 unavailable。 */
 export declare function loadCanvasModule(): CanvasApi;
 /** 字符分类只影响选字体：emoji 单独走彩色字体，0x2E80 以下在代码里走等宽，其余按 CJK。 */
@@ -48,7 +32,7 @@ export declare class FontManager implements WidthSource {
     get usable(): boolean;
     /** 解析出的 CJK 回退链（首项即正文实际用到的家族）。 */
     get cjkChain(): readonly string[];
-    /** 非致命问题（注册 / 扫描 / 抽 face 失败、fontkit 缺失）：no-font 时随消息给上层记日志。 */
+    /** 非致命问题（注册 / 扫描失败）：no-font 时随消息给上层记日志。 */
     get issues(): readonly string[];
     familyFor(cls: CharClass): string | undefined;
     codeFamilyFor(cls: CharClass): string | undefined;
@@ -64,8 +48,4 @@ export declare class FontManager implements WidthSource {
     private judge;
     private init;
     private scanSystemFonts;
-    /** 从 Noto TTC 抽 SC face 注册；旧版 addon 无 Buffer 注册时落临时文件，注册后立刻删（不缓存、不交给 media TTL）。 */
-    private extractNotoScFace;
-    private registerExtractedFace;
 }
-export {};

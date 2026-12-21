@@ -1,7 +1,4 @@
 export type FailureRefKind = 'conn' | 'msg';
-export declare const REF_PREFIXES: Record<FailureRefKind, string>;
-export declare const REF_RANDOM_CHARS = 4;
-export declare const FAILURE_REF_MAX = 10;
 export declare const FAILURE_REF_DETAIL_MAX = 160;
 export interface FailureRefRecord {
     ref: string;

@@ -1,6 +1,7 @@
 import type { ChatId } from '../../chat/index.js';
 import type { CommandContext } from '../commands.js';
 import type { SessionPreviewEvent } from '../commands.js';
+export declare const NEW_SESSION_NOTICE: "✅ 已开启新会话。";
 export declare const SESSION_PREVIEW_MAX_CHARS = 40;
 export declare function isRealUserMessageSource(source: {
     kind?: string;

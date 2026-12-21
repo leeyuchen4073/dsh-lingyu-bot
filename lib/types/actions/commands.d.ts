@@ -81,6 +81,7 @@ export interface CommandContext {
     refForError?: (chatId: ChatId, detail: string) => string | undefined;
     now(): number;
     send(chatId: ChatId, text: string): Promise<void>;
+    onSilentChanged?(chatId: ChatId): void;
 }
 export type CommandDeps = Omit<CommandContext, 'send'>;
 export interface CommandSender {

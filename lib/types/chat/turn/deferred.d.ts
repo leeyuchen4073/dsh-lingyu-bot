@@ -19,6 +19,7 @@ export interface DeferredEntry {
     reason?: string;
     ref?: string;
     resultText?: string;
+    voice?: boolean;
 }
 export interface DeferredAssistantMessage {
     id?: string;
@@ -37,7 +38,7 @@ export interface DeferredContext {
     sendReply(chatId: ChatId, text: string, options?: {
         bubbles?: boolean;
         queuable?: boolean;
-    }): Promise<string[]>;
+    }, voice?: boolean): Promise<string[]>;
     isTurnRunning(chatId: ChatId): boolean;
     takePendingText(chatId: ChatId): string | null;
     log: SessionLog;
@@ -62,6 +63,7 @@ export declare class DeferredDelivery {
     private readonly cancelFn;
     private readonly sleepFn;
     private readonly entries;
+    private readonly turnVoice;
     private readonly timers;
     private readonly delivering;
     private saveChain;
@@ -69,6 +71,7 @@ export declare class DeferredDelivery {
     private log;
     private finish;
     private trace;
+    markTurnVoice(sessionId: string): void;
     onTurnStart(chatId: ChatId, sessionId: string): void;
     onAssistantMessage(chatId: ChatId, sessionId: string, message: DeferredAssistantMessage): boolean;
     onTurnEnd(sessionId: string, reason: DeferredTurnReason | undefined, ref?: string): boolean;

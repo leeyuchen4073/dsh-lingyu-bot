@@ -4,7 +4,7 @@ import type { ChatId, InteractionStoreLike, NoticeSetting, OutboundBlock, Sessio
 import type { AskAnswer, RelayQuestionCall } from './cards.js';
 export declare const ASK_USER_TIMEOUT_SECONDS = 300;
 export declare const ASK_USER_TIMEOUT_MS: number;
-export declare const ANSWER_ACCEPTED_NOTICE = "\u2714 \u5DF2\u63D0\u4EA4\u56DE\u7B54";
+export declare const ANSWER_ACCEPTED_NOTICE: "✔ 已提交回答";
 export declare const LATE_ANSWER_WINDOW_MS: number;
 export interface AskQuestionOptionInput {
     label: string;

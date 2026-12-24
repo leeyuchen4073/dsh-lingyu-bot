@@ -57,32 +57,30 @@ export interface ChatSettings {
     workspacePath?: string;
     presetOverride?: string;
     interimOverride?: boolean;
-    goal?: string;
     lastImagePath?: string;
     lastUserMessageAt?: number;
     pendingImageRef?: unknown;
     pendingSelection?: PendingSelection;
     silentUntil?: number;
+    lastRetryText?: string;
+    lastRetryRole?: UserRole;
 }
 export interface PersistedChatSettings {
     session: string;
     lastUserMessageAt?: number;
     presetOverride?: string;
     interimOverride?: boolean;
-    goal?: string;
     workspacePath?: string;
     silentUntil?: number;
-}
-export interface SwitchableSession {
-    id: string;
-    retiredAt: number;
+    lastRetryText?: string;
+    lastRetryRole?: UserRole;
 }
 export type SessionSwitchOutcome = {
     ok: true;
     sessionId: string;
 } | {
     ok: false;
-    reason: 'busy' | 'occupied' | 'target-running' | 'not-switchable' | 'broken' | 'missing' | 'resume-failed';
+    reason: 'busy' | 'occupied' | 'target-running' | 'not-switchable' | 'missing' | 'resume-failed';
     message: string;
 };
 export type ChannelScopeCleanup = () => void;
@@ -118,6 +116,16 @@ export interface SessionReadHandleLike {
 export interface SessionPersistenceLike {
     stat(id: SessionId): Promise<object | undefined>;
     open(id: SessionId, access: 'read'): Promise<SessionReadHandleLike>;
+    list?(): Promise<readonly {
+        header?: {
+            id?: unknown;
+            createdAt?: unknown;
+            cwd?: unknown;
+            agentPreset?: unknown;
+            origin?: unknown;
+        };
+        sizeBytes?: unknown;
+    }[]>;
 }
 export interface WorkspaceLike {
     path: string;

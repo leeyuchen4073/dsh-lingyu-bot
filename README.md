@@ -40,7 +40,7 @@ GitHub main（默认跟最新版；想固定版本加提交号 `#<commit>`）：
 dsh plugin --profile <profile> add github:leeyuchen4073/dsh-lingyu-bot
 ```
 
-npm（当前 0.3.1；想固定版本可加 `@版本号`）：
+npm（当前 0.3.2；想固定版本可加 `@版本号`）：
 
 ```sh
 dsh plugin --profile <profile> add dsh-lingyu-bot

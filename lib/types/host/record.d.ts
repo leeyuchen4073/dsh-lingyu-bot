@@ -1,6 +1,5 @@
 import type { InboundEvent } from '../onebot/types.js';
 export declare const INBOX_FILE = "qq-inbox.jsonl";
-export declare function inboxRotatedFile(generation: number): string;
 export interface InboxDecision {
     stage: string;
     ok: boolean;
@@ -17,7 +16,6 @@ export interface InboundRecorderOptions {
     dir: string;
     redact?: boolean;
     maxBytes?: number;
-    keepRotated?: number;
     now?: () => number;
     log?: (level: 'warn', message: string) => void;
 }
@@ -38,7 +36,6 @@ export declare class InboundRecorder {
     private readonly dir;
     readonly redact: boolean;
     private readonly maxBytes;
-    private readonly keepRotated;
     private readonly nowFn;
     private readonly log;
     private writeChain;
@@ -52,6 +49,6 @@ export declare class InboundRecorder {
     getStats(): {
         written: number;
         writeFailures: number;
-        rotated: number;
+        trimmed: number;
     };
 }

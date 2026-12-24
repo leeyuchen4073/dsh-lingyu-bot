@@ -1,5 +1,4 @@
 export declare const TRACE_FILE = "qq-trace.jsonl";
-export declare function traceRotatedFile(generation: number): string;
 export declare const REASON_MAX_LENGTH = 300;
 export { TRACE_STAGES, TRACE_REASONS } from '../shared/trace-texts.js';
 export declare function newTraceId(now?: number): string;
@@ -31,7 +30,6 @@ export interface TraceSinkOptions {
     level?: 'debug' | 'warn';
     maxBytes?: number;
     maxQueue?: number;
-    keepRotated?: number;
     now?: () => number;
     log?: (level: 'warn', message: string) => void;
 }
@@ -41,7 +39,6 @@ export declare class TraceSink {
     private readonly dir;
     private readonly maxBytes;
     private readonly maxQueue;
-    private readonly keepRotated;
     private readonly nowFn;
     private readonly log;
     private readonly queue;
@@ -61,6 +58,6 @@ export declare class TraceSink {
         dropped: number;
         suppressed: number;
         writeFailures: number;
-        rotated: number;
+        trimmed: number;
     };
 }

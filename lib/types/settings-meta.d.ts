@@ -75,14 +75,6 @@ export declare const TOOL_SPECS: readonly [{
     readonly label: "消息撤回";
     readonly en: "Message recall";
 }, {
-    readonly tool: "qq_napcat_api";
-    readonly memberKey: "memberToolNapcatApi";
-    readonly globalKey: "toolNapcatApi";
-    readonly label: "NapCat API 调用";
-    readonly en: "NapCat API";
-    readonly memberNote: "放行动作在下方编辑";
-    readonly memberEnNote: "Allowed actions below";
-}, {
     readonly tool: "qq_send_forward";
     readonly memberKey: "memberToolSendForward";
     readonly globalKey: "toolSendForward";
@@ -100,6 +92,14 @@ export declare const TOOL_SPECS: readonly [{
     readonly globalKey: "toolInject";
     readonly label: "注入消息";
     readonly en: "Inject message";
+}, {
+    readonly tool: "qq_napcat_api";
+    readonly memberKey: "memberToolNapcatApi";
+    readonly globalKey: "toolNapcatApi";
+    readonly label: "NapCat API 调用";
+    readonly en: "NapCat API";
+    readonly memberNote: "放行动作在下方编辑";
+    readonly memberEnNote: "Allowed actions below";
 }];
 export type ToolSpec = (typeof TOOL_SPECS)[number];
 export interface SettingsFieldText {

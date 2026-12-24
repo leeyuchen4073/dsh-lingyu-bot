@@ -12,12 +12,8 @@ export interface PromptFilesConfig {
     groupPromptFile?: readonly string[];
     groupPromptDirs?: readonly string[];
 }
-export interface PlatformPromptConfig {
-    promptStyle: 'tag' | 'plain';
-}
-export type PromptConfig = PromptFilesConfig & PlatformPromptConfig;
+export type PromptConfig = PromptFilesConfig;
 export interface PlatformPromptOptions {
-    promptStyle?: 'tag' | 'plain';
     extra?: string;
 }
 export interface PromptSection {
@@ -44,7 +40,7 @@ export declare class PromptLoader {
     /** chatId 前缀 group: 选群提示词与记忆文件列表，其余按私聊；模式各自跟随 scan/paths。 */
     build(chatId: ChatId, config: PromptFilesConfig): PromptBuildResult;
 }
-/** 平台说明（tag/plain 两种格式；按需注入附加设定与记忆；成员/受限段见 memberLines）。 */
+/** 平台说明（tag/plain 入站格式共用；按需注入附加设定与记忆）。 */
 export declare function buildPlatformPrompt(options?: PlatformPromptOptions): string;
 export declare function buildMinimalPromptSection(): PromptSection;
 export declare function buildPromptSection(chatId: ChatId, config: PromptConfig, loader: PromptLoader): PromptSection;

@@ -28,7 +28,7 @@ export interface CommandCatalogLike {
         adminOnly: boolean;
     } | undefined;
 }
-export declare const DEFAULT_INBOUND_COMMANDS: readonly ["new", "stop", "steer", "model", "workspace", "preset", "session", "status", "doctor", "retry", "id", "ver", "ocr", "silent", "initiative", "mode", "plan", "permission", "goal", "help"];
+export declare const DEFAULT_INBOUND_COMMANDS: readonly string[];
 export declare const DEFAULT_COMMAND_CATALOG: CommandCatalogLike;
 export interface InboundRegistryLike {
     getSettings(chatId: ChatId): ChatSettings;
@@ -50,6 +50,7 @@ export interface InboundDeps {
         bubbles?: boolean;
         queuable?: boolean;
     }): Promise<string[]>;
+    pendingCard?(chatId: ChatId): boolean;
     onCommand?(command: InboundCommand): Promise<boolean> | boolean;
     commandCatalog?: CommandCatalogLike;
     interceptQuestionAnswer?(chatId: ChatId, text: string, sender: {

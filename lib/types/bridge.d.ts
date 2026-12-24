@@ -72,7 +72,6 @@ export interface BridgeDiagnostics {
         selfHealing?: boolean;
     };
     writeGate: WriteGateStats;
-    retiredSessions: string[];
     pendingSends: number;
     chats: number;
 }
@@ -105,6 +104,7 @@ export interface BridgeServices {
     agentPresets?: AgentPresetsLike;
     defaultModel?: () => ModelSelection | undefined;
 }
+import type { InitiativeCommand } from './shared/initiative-command.js';
 export interface BridgeDeps {
     config: Config;
     log: SessionLog;
@@ -131,12 +131,15 @@ export interface BridgeDeps {
     historyDir?: string | undefined;
     /** 映射写锁等待/重试节奏；缺省 10s/500ms。 */
     registryTiming?: RegistryTiming | undefined;
+    onTurnSettled?: ((chatId: ChatId) => void) | undefined;
+    onInitiativeCommand?: ((chatId: ChatId, command: InitiativeCommand) => void) | undefined;
 }
 export declare class ChatBridge {
     private readonly deps;
     private readonly log;
     private readonly prompts;
     private readonly tails;
+    private readonly nicknames;
     private readonly history;
     private botNickname;
     private readonly registry;
@@ -152,6 +155,8 @@ export declare class ChatBridge {
     private readonly injectRoundByChat;
     private readonly scopeCleanups;
     private readonly typing;
+    private readonly lastOutboundAt;
+    private readonly lastOutboundText;
     private actions;
     private inject;
     private sessionOff;
@@ -188,6 +193,8 @@ export declare class ChatBridge {
     chatBusy(chatId: ChatId): boolean;
     /** 主动开口用：该 chat 最后一条真实 QQ 消息的时间（毫秒，持久化在 chat-sessions.json）；还没收到过返回 undefined。 */
     lastMessageAtOf(chatId: ChatId): number | undefined;
+    lastOutboundAtOf(chatId: ChatId): number | undefined;
+    lastOutboundTextOf(chatId: ChatId): string | undefined;
     /** 设置页「不想说话」只读项：每个有会话映射的 chat 一项（私聊在前、群聊在后），自带截止时间。 */
     silentChatList(): Array<{
         chatId: string;
@@ -220,7 +227,7 @@ export declare class ChatBridge {
     }): Promise<void>;
     /** 重连/启动回补（水位与防重都在 inbound）。 */
     replayMissed(): Promise<number>;
-    /** 宿主删除会话后的清理：日志已不在才清映射/绑定/可切回/退休，并清对应 chat-tails（覆盖活绑定与 mapping-only）。 */
+    /** 宿主删除会话后的清理：日志已不在才清映射/绑定，并清对应 chat-tails（覆盖活绑定与 mapping-only）。 */
     handleSessionRemoved(sessionId: string): Promise<{
         cleaned: boolean;
         currentChats: ChatId[];

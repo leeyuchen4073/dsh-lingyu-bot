@@ -178,6 +178,8 @@ export declare const Config: Z<Config>;
 export type SettingsFieldKind = 'enum' | 'number' | 'boolean' | 'string' | 'stringArray' | 'object';
 /** 可经 remote 读写的键 = Config schema 的全部键（新增键不会漏；设置页只渲染分组里列出的字段）。 */
 export declare function isValidRegex(pattern: unknown): pattern is string;
+/** 按设置面板顺序重排 settings.json 顶层键（面板里没列的键保持原顺序跟在后面）。 */
+export declare function orderSettingsData(raw: Record<string, unknown>): Record<string, unknown>;
 export declare function settingsKeys(): string[];
 /** 有效默认值：直接让 schema 填一遍，避免与 Config 定义漂移。 */
 export declare function settingsDefaults(): Record<string, unknown>;

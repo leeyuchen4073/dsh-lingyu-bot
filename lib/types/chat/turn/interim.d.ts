@@ -61,7 +61,7 @@ export declare class InterimTracker {
         pendingFlush: boolean;
     };
     onAssistantMessage(chatId: ChatId, message: InterimMessage): void;
-    onTurnEnd(chatId: ChatId): void;
+    onTurnEnd(chatId: ChatId, onSettled?: () => void): void;
     reset(chatId: ChatId): void;
     drop(chatId: ChatId): void;
     stopAll(): void;

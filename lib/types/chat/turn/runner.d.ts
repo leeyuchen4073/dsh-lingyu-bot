@@ -1,5 +1,6 @@
 import type { Session } from '@deepseek-ai/dsh-session';
 import type { Config } from '../../config.js';
+import type { InitiativeCommand } from '../../shared/initiative-command.js';
 import type { ChatPolicy } from '../session/chat.js';
 import type { ChatTails } from '../session/chat-tails.js';
 import type { ChatRegistry } from '../session/registry.js';
@@ -30,6 +31,8 @@ export interface TurnDeps {
     refForError?(chatId: ChatId, message: string): string | undefined;
     onReaction?(chatId: ChatId, messageId: string): void;
     onUserTurn?(chatId: ChatId): void;
+    onTurnSettled?(chatId: ChatId): void;
+    onInitiativeCommand?(chatId: ChatId, command: InitiativeCommand): void;
     isStopping?(): boolean;
     now?(): number;
     schedule?(fn: () => void, ms: number): unknown;
@@ -70,9 +73,9 @@ export declare class TurnRunner implements TurnBlock {
     private canSteer;
     private followUp;
     private userMessage;
-    private prefixGoal;
     private effectiveInterim;
     private onSessionEvent;
+    private onCompactionSummary;
     private onTurnStart;
     private onAssistantMessage;
     private onTurnEnd;

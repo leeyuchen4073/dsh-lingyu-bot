@@ -38,14 +38,13 @@ export interface HealthDeps {
         intercepted: number;
         skippedHistory: number;
     } | undefined;
-    retiredSessions?: readonly string[];
     trace?: {
         getStats(): {
             written: number;
             dropped: number;
             suppressed: number;
             writeFailures: number;
-            rotated: number;
+            trimmed: number;
         };
     } | undefined;
     configSnapshot: Record<string, unknown>;

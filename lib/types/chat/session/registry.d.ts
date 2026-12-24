@@ -1,9 +1,9 @@
-/** 会话映射与生命周期：chat ↔ agent、创建/恢复/切换/退休、持久化、空闲淘汰；per-chat 写锁，停插件只摘渠道不 dispose agent。 */
+/** 会话映射与生命周期：chat ↔ agent、创建/恢复/切换、持久化、空闲淘汰；per-chat 写锁，停插件只摘渠道不 dispose agent。 */
 import type { Agent, AgentHandle, CreateAgentOptions, ModelSelection, ResumeAgentOptions } from '@deepseek-ai/dsh-agent';
 import type { Session, SessionId } from '@deepseek-ai/dsh-session';
-import type { AgentEventSource, AgentPresetsLike, ChatId, ChatSession, ChatSettings, ChatToolAccess, InstallChannelScope, RegistryConfig, SessionLog, SessionPersistenceLike, SessionSwitchOutcome, SwitchableSession, UserRole, WorkspaceRegistryLike } from '../types.js';
+import type { AgentEventSource, AgentPresetsLike, ChatId, ChatSession, ChatSettings, ChatToolAccess, InstallChannelScope, RegistryConfig, SessionLog, SessionPersistenceLike, SessionSwitchOutcome, UserRole, WorkspaceRegistryLike } from '../types.js';
 import type { ChatPolicy } from './chat.js';
-export { MAPPING_FILE, RETIRED_FILE, SWITCHABLE_FILE, SWITCHABLE_CAP } from './mapping-store.js';
+export { MAPPING_FILE } from './mapping-store.js';
 export declare const OCCUPIED_NOTICE_INTERVAL_MS: number;
 export declare const DEFAULT_ACQUIRE_TIMEOUT_MS = 10000;
 export declare const DEFAULT_ACQUIRE_INTERVAL_MS = 500;
@@ -66,8 +66,6 @@ export declare class ChatRegistry {
     readonly chats: Map<import("../index.js").ChatTarget, ChatSession>;
     readonly bySession: Map<string, import("../index.js").ChatTarget>;
     readonly policy: ChatPolicy;
-    /** 永久退休/损坏 + 软退休（可切回）的会话 id；副本在 retired-sessions.json。 */
-    get retiredSessionIds(): Set<string>;
     private readonly deps;
     private readonly now;
     private readonly timing;
@@ -75,13 +73,12 @@ export declare class ChatRegistry {
     private readonly chatSettings;
     /** 持久映射：活绑定、等待恢复、占用保留、空闲淘汰；设置另放 chatSettings。 */
     private get mapping();
-    private get switchableByChat();
     private readonly handles;
     private readonly scopes;
     private readonly externalAccess;
     private readonly resuming;
     private readonly scopeRefreshNeeded;
-    private readonly brokenSessions;
+    private readonly freshChats;
     private readonly pending;
     private readonly lease;
     private readonly queue;
@@ -90,16 +87,12 @@ export declare class ChatRegistry {
     private stopping;
     private started;
     private subscribed;
-    private pruning;
     constructor(deps: RegistryDeps);
     private log;
     private isStopping;
-    /** 启动对账：读 retired/switchable/mapping → 主动用 agents.get/list 对一遍活 agent，缺的 resume 一次。幂等。 */
+    /** 启动对账：读 mapping → 主动用 agents.get/list 对一遍活 agent，缺的 resume 一次。幂等。 */
     start(): Promise<void>;
     private doStart;
-    /** 清掉已不在磁盘（被宿主删除/归档）的退休与可切回记录；stat 失败或无持久层时保守不动。 */
-    pruneMissingSessions(): Promise<void>;
-    private doPruneMissingSessions;
     /** 停插件：保存映射 → 摘渠道 → 清内存绑定；不 dispose agent（新实例靠 get/list 对账接管）。 */
     stop(): Promise<void>;
     private subscribe;
@@ -121,16 +114,36 @@ export declare class ChatRegistry {
         chatId: ChatId;
         until: number;
     }>;
-    /** /workspace 在 chat 未 live 时切换：映射里的旧会话按「退休 + 可切回」处理，避免下条消息 resume 回旧工作区。 */
+    /** /workspace 在 chat 未 live 时切换：丢掉旧映射，避免下条消息 resume 回旧工作区。 */
     noteWorkspaceOverride(chatId: ChatId): void;
     sessionIdFromMapping(chatId: ChatId): Promise<string | undefined>;
+    senderIdOf(sessionId: string): string | undefined;
+    senderIds(): Record<string, string>;
+    rememberSenderId(sessionId: string, senderId: string): Promise<void>;
     mappedChatIds(): ChatId[];
     currentSessionId(chatId: ChatId): string | undefined;
-    allSwitchableSessions(): Array<{
+    private storedHeaders;
+    /** 宿主里的全部会话（含非插件会话），给跨会话工具列目标用。 */
+    hostSessions(): Promise<Array<{
+        id: string;
+        createdAt: number;
+        cwd?: string;
+        agentPreset?: string;
+        origin?: string;
+        sizeBytes?: number;
+    }>>;
+    /** 会话里有没有出现过用户消息；读失败返回 undefined（调用方按未知保留）。 */
+    sessionHasUserMessage(id: string): Promise<boolean | undefined>;
+    /** 从宿主会话列表找插件自己的旧会话，不维护本地历史文件。 */
+    storedSessions(): Promise<Array<{
         chatId: ChatId;
         sessionId: string;
-        retiredAt: number;
-    }>;
+        createdAt: number;
+    }>>;
+    historySessions(chatId: ChatId): Promise<Array<{
+        id: string;
+        createdAt: number;
+    }>>;
     isSessionArchived(sessionId: string): boolean;
     resumeExternalSession(chatId: ChatId, sessionId: string): Promise<Agent>;
     private attachExternal;
@@ -142,7 +155,6 @@ export declare class ChatRegistry {
     /** 宿主没配默认工作区时用宿主工作区里默认的那个（标题 default-workspace）或第一个；拿不到就 undefined。 */
     private hostDefaultCwd;
     private enqueueMapping;
-    private pruneSwitchable;
     /** 拿一个 chat 的会话绑定（活 agent → resume 短重试 → 新建）；同 chat 并发合并，等待 per-chat 不堵其它 chat。 */
     ensureSession(chatId: ChatId, nickname?: string): Promise<ChatSession>;
     private touch;
@@ -170,18 +182,14 @@ export declare class ChatRegistry {
     /** 摘掉绑定（不 dispose）：通知回合层 → 摘渠道 → 清索引。 */
     private dropBinding;
     private removeBinding;
-    /** 退休当前会话（绑定优先，其次映射）：reset/switch 进可切回列表，heal 进损坏名单。 */
-    private retireChat;
     private notifyRemoved;
     private detachScope;
     private disposeHandle;
     switchSession(chatId: ChatId, targetSessionId: string): Promise<SessionSwitchOutcome>;
     private switchLocked;
-    /** /new：当前/映射会话退休进可切回列表，下条消息新建；持久设置保留（映射退化为设置载体）。 */
+    /** /new：摘掉当前绑定/映射，下条消息新建；旧会话留在磁盘。 */
     resetChat(chatId: ChatId): Promise<void>;
-    /** 会话 id 冲突（同 id 两本）：当前会话进损坏名单、绑定清掉，下次消息换新 id。 */
-    healSessionCollision(chatId: ChatId): Promise<void>;
-    /** 宿主永久删除会话后清理映射/绑定/可切回/退休名单（stat 确认日志已不在；保留 chat settings 与其它状态文件）。 */
+    /** 宿主永久删除会话后清理映射/绑定（stat 确认日志已不在；保留 chat settings 与其它状态文件）。 */
     forgetRemovedSession(sessionId: string): Promise<ForgetRemovedSessionResult>;
     /** 空闲淘汰：flush → 摘渠道/释放本实例持有的 agent；映射保留，下条消息 resume 回原会话。 */
     sweepIdleChats(): Promise<void>;
@@ -197,14 +205,6 @@ export declare class ChatRegistry {
     private recordedPresetFor;
     private attachToWorkspace;
     private restoreWorkspaceOverride;
-    private freshSessionId;
-    private isBlocked;
-    private retireSession;
-    private unRetireSession;
-    switchableSessions(chatId: ChatId): SwitchableSession[];
-    brokenSessionCount(): number;
-    /** 预览读取失败时摘除 stale 可切回条目（不碰绑定/映射，保留 retired 封禁）；返回是否删了。 */
-    dropSwitchable(chatId: ChatId, sessionId: string): boolean;
-    private recordSwitchable;
-    private removeSwitchable;
+    /** 主会话无后缀；其他取该 chat 现有最大数字后缀 +1，写作 base.N。 */
+    private nextSessionId;
 }

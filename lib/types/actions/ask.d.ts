@@ -1,31 +1,21 @@
 /** ask_user_question 与问答中转。 */
 import type { Context } from '@deepseek-ai/cordis';
+import type { AskUserQuestionAnswer, AskUserQuestionItem } from '@deepseek-ai/dsh-user-questions';
 import type { ChatId, InteractionStoreLike, NoticeSetting, OutboundBlock, SessionLog, UserRole } from '../chat/index.js';
 import type { AskAnswer, RelayQuestionCall } from './cards.js';
-export declare const ASK_USER_TIMEOUT_SECONDS = 300;
+export type { AskQuestionInput, AskQuestionOptionInput } from './cards.js';
+export declare const ASK_USER_TIMEOUT_SECONDS = 120;
 export declare const ASK_USER_TIMEOUT_MS: number;
-export declare const ANSWER_ACCEPTED_NOTICE: "✔ 已提交回答";
+export declare const ANSWER_ACCEPTED_NOTICE: "💯 已提交回答";
 export declare const LATE_ANSWER_WINDOW_MS: number;
-export interface AskQuestionOptionInput {
-    label: string;
-    description?: string;
-}
-export interface AskQuestionInput {
-    id: string;
-    question: string;
-    header?: string;
-    options?: AskQuestionOptionInput[];
-    multi_select?: boolean;
-}
-export interface AskQuestionRequest {
-    id: string;
-    question: string;
-    header?: string;
-    options?: AskQuestionOptionInput[];
-    multiSelect?: boolean;
-}
+export type AskQuestionRequest = AskUserQuestionItem;
 export type AskUserAnswer = AskAnswer;
 export interface UserQuestionsPort {
+    ask?(request: {
+        questions: AskQuestionRequest[];
+        agent?: unknown;
+        signal?: AbortSignal;
+    }): Promise<AskUserQuestionAnswer>;
     askTimed(request: {
         questions: AskQuestionRequest[];
         agent?: unknown;
@@ -33,9 +23,7 @@ export interface UserQuestionsPort {
     }, callId: string, timeoutMs: number): Promise<{
         pending: true;
         callId: string;
-    } | {
-        answers: AskUserAnswer[];
-    }>;
+    } | AskUserQuestionAnswer>;
     answer(agent: unknown, callId: string, payload: {
         answers: AskUserAnswer[];
     }): Promise<boolean>;
@@ -65,12 +53,15 @@ export interface QuestionRelay {
         answers: AskUserAnswer[];
     } | {
         pending: true;
+        timeout: boolean;
     } | undefined>;
     onUserQuestionsRequest(request: unknown, next: () => Promise<unknown>, service?: UserQuestionsPort): Promise<unknown>;
     interceptQuestionAnswer(chatId: ChatId, text: string, sender: {
         userId: string;
         role: UserRole;
     }): Promise<boolean>;
+    notifyTimeout(chatId: ChatId): Promise<void>;
+    handOff(chatId: ChatId, callId: string): void;
     forgetChat(chatId: ChatId): void;
 }
 export declare function createQuestionRelay(deps: QuestionRelayDeps): QuestionRelay;
@@ -82,4 +73,4 @@ export interface AskToolDeps {
     log?: SessionLog;
 }
 export declare function registerAskUserTool(agentCtx: Context, deps: AskToolDeps): (() => void) | undefined;
-export declare function installQuestionScopeHook(agentCtx: Context, relay: QuestionRelay, service?: UserQuestionsPort): () => void;
+export declare function installQuestionScopeHook(agentCtx: Context, relay: QuestionRelay, service?: UserQuestionsPort, log?: SessionLog): () => void;

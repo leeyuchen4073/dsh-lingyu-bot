@@ -1,31 +1,15 @@
 /**
- * 20 个管理员斜杠命令（含 healthcheck→doctor 别名）：入站只产出 InboundCommand，这里执行并返回是否消费。
+ * 管理员斜杠命令（命令名/别名/分组/帮助在 shared/command-specs.ts，处理器在这里）：入站只产出 InboundCommand，这里执行并返回是否消费。
  * 会话/回合/出站走 chat 公开接口；宿主能力（模型目录、预设、工作区、/plan、/permission、体检、版本）走注入的 HostPorts（不 import host）。
  * /new 忙时拒；/retry 用 TurnBlock.retry；/stop 用 TurnBlock.stop；/session 按 SessionSwitchOutcome.reason 区分并清理 stale 条目。
  */
 import type { Agent, ModelSelection } from '@deepseek-ai/dsh-agent';
-import type { SessionId } from '@deepseek-ai/dsh-session';
 import type { ChatId, ChatRegistry, ChatTails, CommandCatalogLike, InboundCommand, OutboundBlock, SessionLog, TurnBlock } from '../chat/index.js';
-export { isRealUserMessageSource, sessionPreviewFromEvents, shortSessionId, truncatePreview, SESSION_PREVIEW_MAX_CHARS } from './commands/session.js';
 import type { ActionMedia, ActionsConfig, OneBotApi } from './ports.js';
 export interface WorkspaceView {
     id: string;
     path: string;
     sessionIds: readonly string[];
-}
-export interface SessionPreviewEvent {
-    type?: string;
-    data?: unknown;
-}
-export interface SessionPreviewHandle {
-    readonly header: {
-        createdAt?: number;
-        agentPreset?: string;
-    };
-    read(offset?: number, limit?: number): Promise<{
-        events: readonly SessionPreviewEvent[];
-    }>;
-    close(): Promise<void>;
 }
 export interface PluginInfo {
     name?: string;
@@ -58,12 +42,20 @@ export interface HostPorts {
     commands?: {
         execute(agent: Agent, line: string, attachments: readonly unknown[], signal: AbortSignal): Promise<unknown>;
     };
+    permissionPresets?: {
+        catalog(): {
+            options: ReadonlyArray<{
+                value: string;
+                name: string;
+                description?: string;
+            }>;
+        };
+        current(agent: Agent): string;
+        set(agent: Agent, name: string): void;
+    };
     health?: {
         report(): Promise<string> | string;
         exportDiagnostics(triggerRef?: string): Promise<string> | string;
-    };
-    sessionPersistence?: {
-        open(id: SessionId, access: 'read'): Promise<SessionPreviewHandle>;
     };
     pluginInfo?: () => PluginInfo;
     dshHome?: string;

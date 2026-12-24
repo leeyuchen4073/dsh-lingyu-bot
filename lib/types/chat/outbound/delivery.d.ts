@@ -36,6 +36,7 @@ export interface OutboundDeps {
     skipSentRecord?: (messageId: string | undefined) => boolean;
     now?(): number;
     pendingRetryMs?: number;
+    onSent?(chatId: ChatId, text: string): void;
 }
 export declare class OutboundPipeline implements OutboundBlock {
     private readonly deps;

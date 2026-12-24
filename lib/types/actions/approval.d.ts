@@ -1,10 +1,11 @@
 import type { Context } from '@deepseek-ai/cordis';
+import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval';
 import type { ChatId, InteractionStoreLike, NoticeSetting, OutboundBlock, SessionLog, UserRole } from '../chat/index.js';
 export declare const APPROVAL_ALLOWED_ONCE = "allowed-once";
 export declare const APPROVAL_REJECTED = "rejected";
 export declare const APPROVAL_CANCELLED = "cancelled";
-export type ApprovalOutcome = typeof APPROVAL_ALLOWED_ONCE | typeof APPROVAL_REJECTED | typeof APPROVAL_CANCELLED;
-export declare const APPROVAL_WAIT_MS = 180000;
+export type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval';
+export declare const APPROVAL_WAIT_MS = 120000;
 export interface ApprovalRequestLike {
     agent?: unknown;
     toolName?: unknown;
@@ -35,4 +36,4 @@ export interface ApprovalRelay {
     }): Promise<boolean>;
 }
 export declare function createApprovalRelay(deps: ApprovalRelayDeps): ApprovalRelay;
-export declare function installApprovalScopeHook(agentCtx: Context, relay: ApprovalRelay): () => void;
+export declare function installApprovalScopeHook(agentCtx: Context, relay: ApprovalRelay, log?: SessionLog): () => void;

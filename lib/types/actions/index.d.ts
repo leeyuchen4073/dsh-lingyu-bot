@@ -2,7 +2,7 @@
 import type { Context } from '@deepseek-ai/cordis';
 import type { MessageEvent } from '../onebot/types.js';
 import type { ChannelScopeCleanup, ChatId, ChatRegistry, ChatTails, CommandCatalogLike, InboundCommand, OutboundBlock, SessionLog, TurnBlock, UserRole } from '../chat/index.js';
-import type { UserQuestionsPort } from './ask.js';
+import type { UserQuestionsPort } from './ask-relay.js';
 import type { HostPorts } from './commands.js';
 import type { ActionMedia, ActionsConfig, OneBotApi } from './ports.js';
 import type { ChatHistory, ReplyMidLedger } from '../chat/index.js';
@@ -11,8 +11,10 @@ export { COMMANDS, COMMAND_NAMES, helpText, createCommandRouter, SILENT_DEFAULT_
 export type { CommandContext, CommandDefinition, CommandDeps, CommandRouter, CommandSender, HostPorts, PluginInfo, WorkspaceView } from './commands.js';
 export { registerTools } from './tools.js';
 export type { ToolDeps } from './tools.js';
-export { ASK_USER_TIMEOUT_SECONDS, ASK_USER_TIMEOUT_MS, ANSWER_ACCEPTED_NOTICE, LATE_ANSWER_WINDOW_MS, createQuestionRelay, installQuestionScopeHook, registerAskUserTool, resolveUserQuestions } from './ask.js';
-export type { AskQuestionInput, AskQuestionOptionInput, AskQuestionRequest, AskUserAnswer, AttachWaitPort, QuestionRelay, QuestionRelayDeps, UserQuestionsPort } from './ask.js';
+export { ASK_USER_TIMEOUT_SECONDS, ASK_USER_TIMEOUT_MS, ANSWER_ACCEPTED_NOTICE, LATE_ANSWER_WINDOW_MS, createQuestionRelay, resolveUserQuestions } from './ask-relay.js';
+export { installQuestionScopeHook, registerAskUserTool } from './ask-tool.js';
+export type { AskQuestionRequest, AskUserAnswer, AttachWaitPort, QuestionRelay, QuestionRelayDeps, UserQuestionsPort } from './ask-relay.js';
+export type { AskQuestionInput, AskQuestionOptionInput } from './cards.js';
 export { APPROVAL_ALLOWED_ONCE, APPROVAL_CANCELLED, APPROVAL_REJECTED, APPROVAL_WAIT_MS, approvalReceipt, createApprovalRelay, installApprovalScopeHook, parseApprovalAnswer, renderApprovalCard } from './approval.js';
 export type { ApprovalOutcome, ApprovalRelay, ApprovalRelayDeps, ApprovalRequestLike } from './approval.js';
 export { normalizeTimeoutSeconds, parseQuestionAnswer, parseQuestionCall, QUESTION_TIMEOUT_MAX_SECONDS, QUESTION_TIMEOUT_SECONDS, relayHostCards, renderQuestionCard } from './cards.js';

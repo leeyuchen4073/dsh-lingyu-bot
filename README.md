@@ -4,8 +4,8 @@
   <img src="https://raw.githubusercontent.com/leeyuchen4073/dsh-lingyu-bot/main/assets/icon-plugin.svg" width="56" height="56" align="absmiddle" style="vertical-align:middle;margin-right:10px" alt="dsh-lingyu-bot">dsh-lingyu-bot
 </h1>
 
-把 QQ 私聊和群聊接进 DSH：每个 chat 一个独立会话，手机挂着就能 24 小时在线，设置页里改，大多数保存即生效。  
-基于上游 [dsh-onebot](https://github.com/mario841859784/dsh-onebot) 重构。
+把 QQ 私聊和群聊接进 DSH：支持安卓和PC，每个 chat 一个独立会话，手机挂着 24 小时在线，设置页保存即生效。  
+GitHub 仓库：[灵雨机器人](https://github.com/leeyuchen4073/dsh-lingyu-bot)  ，基于上游 [dsh-onebot](https://github.com/mario841859784/dsh-onebot) 重构。
 
 **DeepSeek Harness 的 QQ 机器人插件**  
 OneBot 11 · NapCat / SnowLuma · Android / PC
@@ -40,7 +40,7 @@ GitHub main（默认跟最新版；想固定版本加提交号 `#<commit>`）：
 dsh plugin --profile <profile> add github:leeyuchen4073/dsh-lingyu-bot
 ```
 
-npm（当前 0.3.2；想固定版本可加 `@版本号`）：
+npm（当前 0.3.3；想固定版本可加 `@版本号`）：
 
 ```sh
 dsh plugin --profile <profile> add dsh-lingyu-bot

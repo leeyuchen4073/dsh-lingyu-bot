@@ -6,6 +6,7 @@ type ToolSwitchFields = {
     [K in MemberToolConfigKey | ToolConfigKey]: boolean;
 };
 export interface Config extends ToolSwitchFields {
+    toolCmd: boolean;
     mode: 'reverse' | 'forward';
     reverseUrl: string;
     url: string;
@@ -22,6 +23,8 @@ export interface Config extends ToolSwitchFields {
     wakeNamesAdmin: string[];
     wakeNamesMember: string[];
     gifFramesEnabled: boolean;
+    gifFramesColumns: number;
+    gifFramesRows: number;
     promptStyle: 'tag' | 'plain';
     unknownCommand: 'intercept' | 'passthrough';
     newMessagePolicy: 'queue' | 'steer';

@@ -1,5 +1,5 @@
 import type { T2iOptions } from './render.js';
-export { BODY_FONT_SIZE, CARD_WIDTH } from './render.js';
+export { BODY_FONT_SIZE, CARD_LAYOUT_WIDTH, CARD_WIDTH } from './render.js';
 export type { T2iOptions } from './render.js';
 /**
  * 失败原因：unavailable = canvas 原生模块加载不可用（require 失败 / 缺导出）；no-font = 找不到可用 CJK 字体；

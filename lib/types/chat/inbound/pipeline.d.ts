@@ -9,7 +9,7 @@ import type { ChatHistory } from '../session/chat-history.js';
 import type { ChatId, ChatSettings, InboundBlock, SessionLog, TurnBlock, UserRole } from '../types.js';
 import type { InboundTraceEvent, InboundTranscriber } from './expand.js';
 import type { InboundTimers } from './queue.js';
-export type InboundConfig = Pick<Config, 'stateDir' | 'promptStyle' | 'botQQ' | 'ignoreSelf' | 'requireMention' | 'replyCountsAsMention' | 'atAllCountsAsMention' | 'unknownCommand' | 'gifFramesEnabled' | 'inboxQueueEnabled' | 'inboundMergeEnabled' | 'inboxQueueDelayMs' | 'inboxQueueMaxWaitMs' | 'rateLimitPerMinute' | 'dedupWindowSeconds' | 'bystanderEnabled' | 'bystanderCapacity' | 'bystanderTopics' | 'bystanderCooldownMinutes' | 'bystanderDailyLimit' | 'inboundFileMaxBytes' | 'notices'>;
+export type InboundConfig = Pick<Config, 'stateDir' | 'promptStyle' | 'botQQ' | 'ignoreSelf' | 'requireMention' | 'replyCountsAsMention' | 'atAllCountsAsMention' | 'unknownCommand' | 'gifFramesEnabled' | 'gifFramesColumns' | 'gifFramesRows' | 'inboxQueueEnabled' | 'inboundMergeEnabled' | 'inboxQueueDelayMs' | 'inboxQueueMaxWaitMs' | 'rateLimitPerMinute' | 'dedupWindowSeconds' | 'bystanderEnabled' | 'bystanderCapacity' | 'bystanderTopics' | 'bystanderCooldownMinutes' | 'bystanderDailyLimit' | 'inboundFileMaxBytes' | 'notices'>;
 export interface InboundCommand {
     name: string;
     rawName: string;

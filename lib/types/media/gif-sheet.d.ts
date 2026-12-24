@@ -11,10 +11,15 @@ export interface GifSheetResult {
     rows: number;
     output: string;
 }
-export interface GifFramesNoteOptions {
+export interface GifFramesOptions {
     enabled: boolean;
+    columns?: number;
+    rows?: number;
 }
-/** 解 GIF 并拼图；任何失败都抛错，静默降级在 gifFramesNote。 */
-export declare function gifSheet(input: string, output: string): Promise<GifSheetResult>;
-/** 收到 .gif 时在旁边拼最多六格（2 列，最多 3 行）分帧图；关闭、非 GIF 或任何失败都返回空串（绝不挡住消息）。 */
-export declare function gifFramesNote(path: string, options: GifFramesNoteOptions): Promise<string>;
+/** 解 GIF 并拼图；任何失败都抛错，静默降级在 gifFrames。 */
+export declare function gifSheet(input: string, output: string, layout?: {
+    columns?: number;
+    rows?: number;
+}): Promise<GifSheetResult>;
+/** 收到 .gif 时按列 × 行拼分帧图（默认 2×3，最大 3×4）；关闭、非 GIF 或任何失败都返回 undefined（绝不挡住消息）。 */
+export declare function gifFrames(path: string, options: GifFramesOptions): Promise<string | undefined>;

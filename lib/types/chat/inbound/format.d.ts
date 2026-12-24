@@ -31,6 +31,7 @@ export interface EnvelopeInput {
     time: number;
     shortMid?: string;
     poke: boolean;
+    imageNote?: string;
     quoted: boolean;
     injected?: boolean;
     injectFrom?: string;

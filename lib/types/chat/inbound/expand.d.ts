@@ -1,5 +1,5 @@
 import type { MediaStore } from '../../media/index.js';
-import type { ChatId, ChatSettings, SessionLog } from '../types.js';
+import type { ChatId, ChatSettings, SessionLog, TurnImage } from '../types.js';
 import type { InboundMediaRef } from './parse.js';
 export interface InboundTraceEvent {
     stage: string;
@@ -16,9 +16,12 @@ export interface ExpandContext {
     media: MediaStore;
     transcriber: InboundTranscriber;
     gifFramesEnabled: boolean;
+    gifFramesColumns: number;
+    gifFramesRows: number;
     inboundFileMaxBytes: number;
     promptStyle: 'tag' | 'plain';
     settings?: ChatSettings;
+    images?: TurnImage[];
     log: SessionLog;
     trace?(event: InboundTraceEvent): void;
 }
@@ -26,6 +29,13 @@ export interface ForwardExpansion {
     text: string;
     media: InboundMediaRef[];
 }
-export declare function buildBody(ctx: ExpandContext, text: string, media: readonly InboundMediaRef[], chatId: ChatId): Promise<string>;
-export declare function expandQuote(ctx: ExpandContext, messageId: string, verifiedData: unknown, chatId: ChatId): Promise<string>;
+export interface BuiltBody {
+    content: string;
+    fallback: string;
+}
+export declare function buildBody(ctx: ExpandContext, text: string, media: readonly InboundMediaRef[], chatId: ChatId, source?: TurnImage['source']): Promise<BuiltBody>;
+export declare function expandQuote(ctx: ExpandContext, messageId: string, verifiedData: unknown, chatId: ChatId): Promise<{
+    text: string;
+    fallback: string;
+}>;
 export declare function expandForward(ctx: ExpandContext, forwardId: string, depth?: number, visited?: Set<string>): Promise<ForwardExpansion>;

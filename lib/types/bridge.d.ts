@@ -4,7 +4,7 @@ import type { ModelSelection } from '@deepseek-ai/dsh-agent';
 import type { Session } from '@deepseek-ai/dsh-session';
 import type { Config } from './config.js';
 import { ChatHistory, ChatRegistry, ChatTails, InboundPipeline, OutboundPipeline, ReplyMidLedger, TurnRunner } from './chat/index.js';
-import type { AgentEventSource, AgentHost, AgentPresetsLike, ChannelScopeCleanup, ChatId, ChatPolicy, CommandCatalogLike, InboundCommand, InboundTranscriber, OutboundTransport, RegistryTiming, SessionLog, SessionPersistenceLike, TurnSessionEvents, UserRole, WorkspaceRegistryLike, WriteGateStats } from './chat/index.js';
+import type { AgentEventSource, AgentHost, AgentPresetsLike, ChannelScopeCleanup, ChatId, ChatPolicy, CommandCatalogLike, InboundCommand, InboundTranscriber, OutboundTransport, RegistryTiming, SessionLog, SessionPersistenceLike, ImageAttachmentStoreLike, ModelInfoResolverLike, TurnSessionEvents, UserRole, WorkspaceRegistryLike, WriteGateStats } from './chat/index.js';
 import type { ConnectionFailureStage, ConnectionStats } from './onebot/connection.js';
 import type { ChatTarget, ForwardNode, InboundEvent, MessageSegment, StatusEvent } from './onebot/types.js';
 import { MediaStore } from './media/index.js';
@@ -112,6 +112,8 @@ export interface BridgeDeps {
     connection: BridgeConnection;
     media: MediaStore;
     transcriber: InboundTranscriber;
+    attachments?: ImageAttachmentStoreLike;
+    llm?: ModelInfoResolverLike;
     agents: AgentHost;
     agentEvents: AgentEventSource;
     sessionEvents: TurnSessionEvents;

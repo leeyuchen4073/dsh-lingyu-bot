@@ -90,8 +90,8 @@ export declare const TOOL_SPECS: readonly [{
     readonly tool: "qq_inject";
     readonly memberKey: "memberToolInject";
     readonly globalKey: "toolInject";
-    readonly label: "注入消息";
-    readonly en: "Inject message";
+    readonly label: "会话互聊";
+    readonly en: "Session chat";
 }, {
     readonly tool: "qq_napcat_api";
     readonly memberKey: "memberToolNapcatApi";

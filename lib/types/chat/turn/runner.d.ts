@@ -4,7 +4,7 @@ import type { InitiativeCommand } from '../../shared/initiative-command.js';
 import type { ChatPolicy } from '../session/chat.js';
 import type { ChatTails } from '../session/chat-tails.js';
 import type { ChatRegistry } from '../session/registry.js';
-import type { ChatId, OutboundBlock, SessionLog, TurnBlock, TurnDispatchResult, TurnInput, UserRole } from '../types.js';
+import type { ChatId, ImageAttachmentStoreLike, ModelInfoResolverLike, OutboundBlock, SessionLog, TurnBlock, TurnDispatchResult, TurnInput, UserRole } from '../types.js';
 import type { TurnSessionEvents, TurnTraceEvent } from './events.js';
 import { InteractionStore } from './interaction.js';
 declare module '@deepseek-ai/dsh-llm' {
@@ -22,6 +22,8 @@ export interface TurnDeps {
     outbound: OutboundBlock;
     policy: ChatPolicy;
     sessionEvents: TurnSessionEvents;
+    attachments?: ImageAttachmentStoreLike;
+    llm?: ModelInfoResolverLike;
     log: SessionLog;
     tails?: ChatTails;
     trace?(chatId: ChatId, event: TurnTraceEvent): void;
@@ -73,6 +75,7 @@ export declare class TurnRunner implements TurnBlock {
     private canSteer;
     private followUp;
     private userMessage;
+    private attachImages;
     private effectiveInterim;
     private onSessionEvent;
     private onCompactionSummary;

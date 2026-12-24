@@ -1,9 +1,7 @@
-/** ask_user_question 与问答中转。 */
-import type { Context } from '@deepseek-ai/cordis';
+/** ask_user_question 的问答中继。 */
 import type { AskUserQuestionAnswer, AskUserQuestionItem } from '@deepseek-ai/dsh-user-questions';
 import type { ChatId, InteractionStoreLike, NoticeSetting, OutboundBlock, SessionLog, UserRole } from '../chat/index.js';
 import type { AskAnswer, RelayQuestionCall } from './cards.js';
-export type { AskQuestionInput, AskQuestionOptionInput } from './cards.js';
 export declare const ASK_USER_TIMEOUT_SECONDS = 120;
 export declare const ASK_USER_TIMEOUT_MS: number;
 export declare const ANSWER_ACCEPTED_NOTICE: "💯 已提交回答";
@@ -65,12 +63,3 @@ export interface QuestionRelay {
     forgetChat(chatId: ChatId): void;
 }
 export declare function createQuestionRelay(deps: QuestionRelayDeps): QuestionRelay;
-export interface AskToolDeps {
-    chatId: ChatId;
-    relay: QuestionRelay;
-    userQuestions?: UserQuestionsPort;
-    timeoutSeconds?: number;
-    log?: SessionLog;
-}
-export declare function registerAskUserTool(agentCtx: Context, deps: AskToolDeps): (() => void) | undefined;
-export declare function installQuestionScopeHook(agentCtx: Context, relay: QuestionRelay, service?: UserQuestionsPort, log?: SessionLog): () => void;

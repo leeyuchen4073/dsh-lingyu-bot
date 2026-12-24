@@ -150,11 +150,44 @@ export interface AgentPresetsLike {
     }>;
 }
 export type RegistryConfig = Pick<Config, 'stateDir' | 'workspacePath' | 'groupWorkspacePath' | 'agentPreset' | 'agentPresetGroup' | 'chatIdleEvictDays'>;
+export interface ImageAttachmentRefLike {
+    readonly attachmentId: string;
+    readonly mediaType: string;
+    readonly bytes: number;
+    readonly width: number;
+    readonly height: number;
+    readonly name?: string;
+}
+export interface SaveImageAttachmentLike {
+    readonly data: Uint8Array;
+    readonly mediaType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
+    readonly name?: string;
+}
+export interface ImageAttachmentStoreLike {
+    saveImages(inputs: readonly SaveImageAttachmentLike[]): Promise<readonly ImageAttachmentRefLike[]>;
+}
+export interface ModelInfoResolverLike {
+    resolveModelInfo(provider: string, model: string): Promise<{
+        inputModalities?: readonly string[];
+    }>;
+}
+export interface TurnImage {
+    /** 要附给模型的图片路径；GIF 是分帧图。 */
+    path: string;
+    /** 附件没附上时放回正文的兜底标注。 */
+    fallback: string;
+    animated?: boolean;
+    source?: 'message' | 'quote' | 'forward';
+}
 export interface TurnInput {
     text: string;
+    /** 附件失败时用的正文版本；没有图片或两份一样时不传。 */
+    fallbackText?: string;
+    images?: TurnImage[];
     role: UserRole;
     userMessage?: boolean;
     fromRealUser?: boolean;
+    sourceUser?: boolean;
     nickname?: string;
     senderId?: string;
     messageId?: string;

@@ -1,5 +1,5 @@
 import type { BlockElement } from './parse.js';
-export type InlineClass = 'bold' | 'italic' | 'strike' | 'code';
+export type InlineClass = 'bold' | 'italic' | 'strike' | 'code' | 'link';
 export interface InlinePart {
     cls: InlineClass | null;
     content: string;

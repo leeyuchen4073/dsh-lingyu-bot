@@ -3,6 +3,7 @@
  */
 import type { Context } from '@deepseek-ai/cordis';
 import type { ChatHistory, ChatId, ChatRegistry, OutboundBlock, ReplyMidLedger, SessionLog } from '../chat/index.js';
+import type { HostPorts } from './commands.js';
 import type { MessageEvent } from '../onebot/types.js';
 import type { NapcatRules } from './napcat-guard.js';
 import type { ActionMedia, ActionsConfig, OneBotApi } from './ports.js';
@@ -21,5 +22,6 @@ export interface ToolDeps {
     now?(): number;
     napcat?: NapcatRules;
     onSilentChanged?(chatId: ChatId): void;
+    host?: Pick<HostPorts, 'commands'>;
 }
 export declare function registerTools(agentCtx: Context, deps: ToolDeps, ownerChatId?: ChatId, only?: readonly string[]): () => void;

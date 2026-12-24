@@ -29,3 +29,4 @@ export declare function resolveChat(deps: {
     registry: Pick<ChatRegistry, 'chatForSession' | 'toolAccessForSession'>;
 }, exec: ToolRunContextLike, chatIdArg: unknown): ChatId;
 export declare function fencedMediaFile(path: string, maxBytes: number, allowedRoots: string[]): Promise<string>;
+export declare function imageFileBase64(path: string, maxBytes: number, roots: string[]): Promise<string>;

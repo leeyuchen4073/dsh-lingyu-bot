@@ -1,5 +1,5 @@
 /**
- * 管理员斜杠命令（命令名/别名/分组/帮助在 shared/command-specs.ts，处理器在这里）：入站只产出 InboundCommand，这里执行并返回是否消费。
+ * 管理员斜杠命令入口：命令名/别名/分组/帮助在 shared/command-specs.ts，处理函数在 commands/ 下按能力拆分；入站只产出 InboundCommand，这里路由并返回是否消费。
  * 会话/回合/出站走 chat 公开接口；宿主能力（模型目录、预设、工作区、/plan、/permission、体检、版本）走注入的 HostPorts（不 import host）。
  * /new 忙时拒；/retry 用 TurnBlock.retry；/stop 用 TurnBlock.stop；/session 按 SessionSwitchOutcome.reason 区分并清理 stale 条目。
  */
@@ -97,5 +97,4 @@ export interface CommandRouter {
     onCommand(command: InboundCommand): Promise<boolean>;
 }
 export declare function createCommandRouter(deps: CommandDeps): CommandRouter;
-export declare const SILENT_DEFAULT_MINUTES = 30;
-export declare const SILENT_MAX_MINUTES: number;
+export { SILENT_DEFAULT_MINUTES, SILENT_MAX_MINUTES } from './commands/quiet.js';

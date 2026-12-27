@@ -1,5 +1,5 @@
 import type { Config } from '../../config.js';
-import type { T2iOptions, T2iResult } from '../../t2i/index.js';
+import type { T2iOptions, T2iPagesResult } from '../../t2i/index.js';
 import type { ReplyMidLedger } from '../reply-mid.js';
 import type { ChatHistory } from '../session/chat-history.js';
 import type { ChatId, ForwardNodeInput, OutboundBlock, OutboundSegment, SendSegmentsOptions, SendTextOptions, SendTextsOptions, SentMessageRef, SessionLog, WriteGateStats } from '../types.js';
@@ -9,7 +9,7 @@ export declare const ACTION_AUDIT_FILE = "qq-actions.log";
 export declare const PENDING_SEND_MAX = 20;
 export declare const PENDING_SEND_TTL_MS: number;
 export declare const PENDING_RETRY_MS = 5000;
-type OutboundConfigKeys = 'promptStyle' | 'outboundDefenseEnabled' | 'asideOnlySilentEnabled' | 'bubblesEnabled' | 'bubbleGapBaseMs' | 'bubbleGapJitter' | 'bubbleGapMinMs' | 'bubbleGapMaxMs' | 'segments' | 'textImageEnabled' | 'textImageThreshold' | 'outboundImageMaxBytes' | 'cardFooter' | 'fontFiles' | 'fontFamilies' | 'monoFamilies' | 'sensitivePatterns' | 'actionRatePerMinute' | 'actionRatePerDay' | 'actionAuditEnabled' | 'stateDir';
+type OutboundConfigKeys = 'promptStyle' | 'outboundDefenseEnabled' | 'asideOnlySilentEnabled' | 'bubblesEnabled' | 'bubbleGapBaseMs' | 'bubbleGapJitter' | 'bubbleGapMinMs' | 'bubbleGapMaxMs' | 'segments' | 'textImageEnabled' | 'textImageThreshold' | 'textImageMaxChars' | 'textImageCharTolerance' | 'outboundImageMaxBytes' | 'cardBackgroundColor' | 'cardStatusBarColor' | 'cardFooter' | 'fontFiles' | 'fontFamilies' | 'monoFamilies' | 'sensitivePatterns' | 'actionRatePerMinute' | 'actionRatePerDay' | 'actionAuditEnabled' | 'stateDir';
 export type OutboundConfig = Pick<Partial<Config>, OutboundConfigKeys>;
 export interface OutboundTransport {
     sendMessage(chatId: ChatId, segments: OutboundSegment[]): Promise<string | undefined>;
@@ -29,7 +29,7 @@ export interface OutboundDeps {
     nicknameFor?(chatId: ChatId): string;
     isStopping?(): boolean;
     trace?(chatId: ChatId, event: OutboundTraceEvent): void;
-    render?(text: string, options: T2iOptions): T2iResult;
+    renderPages?(text: string, options: T2iOptions, maxChars?: number, tolerance?: number): T2iPagesResult;
     replyMids?: Pick<ReplyMidLedger, 'resolve'>;
     history?: ChatHistory;
     selfName?: () => string;
@@ -41,7 +41,7 @@ export interface OutboundDeps {
 export declare class OutboundPipeline implements OutboundBlock {
     private readonly deps;
     private readonly now;
-    private readonly render;
+    private readonly renderPages;
     private readonly replyMids;
     private readonly retryDelayMs;
     private readonly chains;
@@ -67,7 +67,7 @@ export declare class OutboundPipeline implements OutboundBlock {
     pendingCount(): number;
     stop(): Promise<void>;
     private deliverText;
-    private sendCard;
+    private sendCardPages;
     private sendRaw;
     private trackSent;
     private noteSent;

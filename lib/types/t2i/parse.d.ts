@@ -1,10 +1,26 @@
-/** t2i 轻量排版解析。 */
 import type { InlinePart } from './layout.js';
-/** 模型常把换行写成字面量 `\n`：转成真换行；行内代码里的 `\n` 换成空格（胶囊不能折行），`\\n` 保持原样。 */
+export interface Fence {
+    char: string;
+    length: number;
+    info: string;
+}
+export interface CodeSpan {
+    start: number;
+    contentStart: number;
+    contentEnd: number;
+    end: number;
+}
+export declare function parseFenceOpen(line: string): Fence | null;
+export declare function isFenceClose(line: string, fence: Fence): boolean;
+export declare function backtickRunLength(text: string, start: number): number;
+/** 从反引号开头找同一长度反引号闭合的代码 span；不跨行。 */
+export declare function findCodeSpan(text: string, start: number): CodeSpan | null;
+export declare function mapOutsideInlineCode(text: string, transform: (chunk: string) => string): string;
 export declare function literalNToNewlines(text: string): string;
-/** 行内样式 → 分段；重叠时保留最外层（先按起点、再按终点排序后取不重叠）。 */
 export declare function parseInline(line: string): InlinePart[];
 export declare function parseTableRow(line: string): string[];
+export type TableAlign = 'left' | 'center' | 'right';
+export type AlertType = 'NOTE' | 'TIP' | 'IMPORTANT' | 'WARNING' | 'CAUTION';
 export type BlockElement = {
     kind: 'text';
     content: string;
@@ -15,20 +31,33 @@ export type BlockElement = {
 } | {
     kind: 'quote';
     content: string;
+    level?: number;
+    items?: Array<{
+        level: number;
+        content: string;
+    }>;
+    alert?: AlertType;
+    children?: BlockElement[];
 } | {
     kind: 'list';
     content: string;
+    level?: number;
+    checked?: boolean;
 } | {
     kind: 'ordered';
     content: string;
     number: number;
+    level?: number;
 } | {
     kind: 'code';
     content: string;
+    lang?: string;
 } | {
     kind: 'table';
     header: string[];
     rows: string[][];
+    align?: TableAlign[];
+} | {
+    kind: 'divider';
 };
-/** 逐行识别块级元素；表格只在「下一行是分隔行」时成立，否则当普通文本。 */
 export declare function parseBlocks(text: string): BlockElement[];

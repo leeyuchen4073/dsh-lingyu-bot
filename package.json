@@ -1,6 +1,6 @@
 {
   "name": "dsh-lingyu-bot",
-  "version": "0.3.3",
+  "version": "0.4.1",
   "icon": "assets/icon-plugin.svg",
   "description": "DSH (DeepSeek Harness) QQ机器人插件:OneBot 11协议，兼容NapCat、SnowLuma，支持安卓和PC 。",
   "keywords": [

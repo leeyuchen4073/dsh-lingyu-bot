@@ -5,7 +5,7 @@
 </h1>
 
 把 QQ 私聊和群聊接进 DSH：支持安卓和PC，每个 chat 一个独立会话，手机挂着 24 小时在线，设置页保存即生效。  
-GitHub 仓库：[灵雨机器人](https://github.com/leeyuchen4073/dsh-lingyu-bot)  ，基于上游 [dsh-onebot](https://github.com/mario841859784/dsh-onebot) 重构。
+GitHub 仓库：[灵雨机器人](https://github.com/leeyuchen4073/dsh-lingyu-bot)，基于上游 [dsh-onebot](https://github.com/mario841859784/dsh-onebot) 重构。
 
 **DeepSeek Harness 的 QQ 机器人插件**  
 OneBot 11 · NapCat / SnowLuma · Android / PC
@@ -34,16 +34,16 @@ OneBot 11 · NapCat / SnowLuma · Android / PC
 
 需要 DSH 0.2.0-rc.1 或更新版本（旧版 DSH 不提供所需的设置页 UI 组件，不支持）。
 
+npm（当前 0.4.1；想固定版本可加 `@版本号`）：
+
+```sh
+dsh plugin --profile <profile> add dsh-lingyu-bot
+```
+
 GitHub main（默认跟最新版；想固定版本加提交号 `#<commit>`）：
 
 ```sh
 dsh plugin --profile <profile> add github:leeyuchen4073/dsh-lingyu-bot
-```
-
-npm（当前 0.3.3；想固定版本可加 `@版本号`）：
-
-```sh
-dsh plugin --profile <profile> add dsh-lingyu-bot
 ```
 
 ## NapCat 连接
@@ -66,7 +66,7 @@ dsh plugin --profile <profile> add dsh-lingyu-bot
 - **住在手机里**：Android 和 PC 都能跑，手机挂后台可以 24 小时在线，消息直接进你正在用的 DSH。
 - **会开口，也懂安静**：可以主动找你搭话；发 `/silent` 或临时静音，消息攒着到期补投，不打扰。
 - **审批和提问送到 QQ**：提问卡、审批卡只在管理员私聊里推卡并结算，直接在 QQ 里回，不用守着电脑。
-- **会话互通**：bot 之间能互相注入消息（`qq_inject` / `data/qq-inject.jsonl`），两个 DSH 会话也能经由 QQ 互聊，不经过真群；dry-run 时出站全被拦下，不惊动真 QQ。
+- **会话互通**：bot 之间能互相注入消息（`qq_inject` / `data/qq-inject.jsonl`），两个 DSH 会话也能经由 QQ 互聊，不经过真群；注入 dry-run 时只拦注入回合触发的出站写操作，不惊动真 QQ。
 - **聊天策略**：私聊 / 群聊白名单、@ 触发、旁观插话、唤醒词、被引用 / @全体唤醒、戳一戳叫醒，可按会话分别设。
 - **听得懂也看得清**：语音转文字、长文转图片卡片、GIF 分帧，声音和图片都能接住。
 - **QQ 工具齐全**：发消息 / 图片 / 语音 / 视频 / 文件、合并转发、分段、戳一戳、撤回、贴表情、贴图（素材目录找图）、群历史、搜聊天记录、会话互注、NapCat 扩展、静音；另有斜杠命令可用。
@@ -78,6 +78,7 @@ dsh plugin --profile <profile> add dsh-lingyu-bot
 
 | 命令 | 作用 |
 | --- | --- |
+| `/help` | 查看完整命令帮助 |
 | `/new` | 开启新会话（清空上下文） |
 | `/stop` | 停止当前生成 |
 | `/steer <补充内容>` | 向运行中的任务补充指令 |
@@ -92,6 +93,7 @@ dsh plugin --profile <profile> add dsh-lingyu-bot
 | `/mode [interim\|instant]` | 出站模式（合并卡片 / 逐条即时） |
 | `/plan [off\|内容]` | 宿主计划模式 |
 | `/goal [目标\|clear]` | 目标记录 |
+| `/compact` | 压缩当前会话历史 |
 | `/status` | 会话全景 |
 | `/id` | 会话标识（session / chat） |
 | `/ver` | 插件版本 |

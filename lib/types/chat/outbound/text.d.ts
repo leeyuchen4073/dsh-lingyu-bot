@@ -36,6 +36,7 @@ export declare function collapseRepeats(raw: string): string;
 export declare function cutLeakedEnvelope(raw: string): string;
 export declare function cutPlainEcho(text: string, whole: 'drop' | 'keep'): string;
 export declare function cleanOutboundText(raw: string, options?: OutboundCleanOptions): string;
+export declare function stripToolCallResidue(text: string): string;
 export declare function scrubLeftoverMarkers(raw: string): string;
 export declare function isAsideOnly(text: string): boolean;
 export declare function stripBoundaryLeakage(text: string, options?: OutboundCleanOptions): string;

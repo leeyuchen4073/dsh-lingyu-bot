@@ -87,9 +87,13 @@ export interface Config extends ToolSwitchFields {
     sttModel: string;
     sttModelCpp: string;
     sttTimeoutMs: number;
-    textImageThreshold: number;
     textImageEnabled: boolean;
+    textImageThreshold: number;
     cardFooter: string;
+    textImageMaxChars: number;
+    textImageCharTolerance: number;
+    cardStatusBarColor: string;
+    cardBackgroundColor: string;
     fontFiles: string[];
     fontFamilies: string[];
     monoFamilies: string[];

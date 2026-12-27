@@ -127,6 +127,10 @@ export declare function hotReloadHost(ctx?: {
     hot?: boolean;
     reason?: string;
 }>;
+export declare function openQqGroup(platform?: string): Promise<{
+    ok: boolean;
+    error?: string;
+}>;
 export declare function restartHost(platform?: string, argv0?: string): {
     restarting: boolean;
     reason?: string;
@@ -157,6 +161,11 @@ declare class LingyuSettingsService extends BaseService {
         hot?: boolean;
         reason?: string;
     }>;
+    openQqGroup(): Promise<{
+        ok: boolean;
+        error?: string;
+    }>;
+    getNotice(): Promise<unknown>;
     getQqLoginState(): Promise<QqLoginState>;
     refreshQqLoginQrcode(): Promise<QqLoginState>;
 }

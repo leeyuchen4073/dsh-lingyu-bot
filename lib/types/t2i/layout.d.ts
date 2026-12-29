@@ -84,6 +84,7 @@ export type BlockLayout = {
     chars: number;
     lines: CodeVisualLine[];
     lang?: string;
+    numbered?: boolean;
 } | {
     kind: 'table';
     height: number;

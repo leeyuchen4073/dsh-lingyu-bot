@@ -8,7 +8,8 @@ import type { ChatId, ChatRegistry, ChatTails, CommandCatalogLike, InboundComman
 import type { ActionMedia, ActionsConfig, OneBotApi } from './ports.js';
 export interface WorkspaceView {
     id: string;
-    path: string;
+    path?: string;
+    defaultEnvironmentId?: string;
     sessionIds: readonly string[];
 }
 export interface PluginInfo {
@@ -38,6 +39,9 @@ export interface HostPorts {
     workspaceRegistry?: {
         resolveByPath(path: string): Promise<WorkspaceView | undefined>;
         list?(): WorkspaceView[];
+        environments?: {
+            mainDirectory(id: string): string;
+        };
     };
     commands?: {
         execute(agent: Agent, line: string, attachments: readonly unknown[], signal: AbortSignal): Promise<unknown>;

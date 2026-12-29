@@ -1,4 +1,3 @@
-/** 会话映射与生命周期：chat ↔ agent、创建/恢复/切换、持久化、空闲淘汰；per-chat 写锁，停插件只摘渠道不 dispose agent。 */
 import type { Agent, AgentHandle, CreateAgentOptions, ModelSelection, ResumeAgentOptions } from '@deepseek-ai/dsh-agent';
 import type { Session, SessionId } from '@deepseek-ai/dsh-session';
 import type { AgentEventSource, AgentPresetsLike, ChatId, ChatSession, ChatSettings, ChatToolAccess, InstallChannelScope, RegistryConfig, SessionLog, SessionPersistenceLike, SessionSwitchOutcome, UserRole, WorkspaceRegistryLike } from '../types.js';

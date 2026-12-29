@@ -34,7 +34,7 @@ OneBot 11 · NapCat / SnowLuma · Android / PC
 
 需要 DSH 0.2.0-rc.1 或更新版本（旧版 DSH 不提供所需的设置页 UI 组件，不支持）。
 
-npm（当前 0.4.1；想固定版本可加 `@版本号`）：
+npm（当前 0.4.3；想固定版本可加 `@版本号`）：
 
 ```sh
 dsh plugin --profile <profile> add dsh-lingyu-bot

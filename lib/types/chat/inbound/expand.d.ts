@@ -20,6 +20,7 @@ export interface ExpandContext {
     gifFramesRows: number;
     inboundFileMaxBytes: number;
     promptStyle: 'tag' | 'plain';
+    selfId?: string;
     settings?: ChatSettings;
     images?: TurnImage[];
     log: SessionLog;
@@ -34,6 +35,7 @@ export interface BuiltBody {
     fallback: string;
 }
 export declare function buildBody(ctx: ExpandContext, text: string, media: readonly InboundMediaRef[], chatId: ChatId, source?: TurnImage['source']): Promise<BuiltBody>;
+export declare function isCrossChatQuote(chatId: ChatId | undefined, raw: unknown, selfId?: string): boolean;
 export declare function expandQuote(ctx: ExpandContext, messageId: string, verifiedData: unknown, chatId: ChatId): Promise<{
     text: string;
     fallback: string;

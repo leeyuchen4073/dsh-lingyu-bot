@@ -52,7 +52,6 @@ export interface DeferredOptions {
     now?(): number;
     schedule?(fn: () => void, ms: number): unknown;
     cancel?(handle: unknown): void;
-    sleep?(ms: number): Promise<void>;
 }
 export declare function classifySendError(error: unknown): 'retryable' | 'uncertain';
 export declare function buildDeferredText(entry: DeferredEntry, reason: DeferredTurnReason | undefined): string;
@@ -61,11 +60,11 @@ export declare class DeferredDelivery {
     private readonly now;
     private readonly scheduleFn;
     private readonly cancelFn;
-    private readonly sleepFn;
     private readonly entries;
     private readonly turnVoice;
     private readonly timers;
     private readonly delivering;
+    private readonly wakers;
     private saveChain;
     constructor(ctx: DeferredContext, options?: DeferredOptions);
     private log;
@@ -82,6 +81,7 @@ export declare class DeferredDelivery {
     private clearTimer;
     private onTimeout;
     private deliverWithRetry;
+    private sleep;
     private prune;
     private registryPath;
     save(): Promise<void>;

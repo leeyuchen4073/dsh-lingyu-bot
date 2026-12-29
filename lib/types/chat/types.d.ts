@@ -128,17 +128,21 @@ export interface SessionPersistenceLike {
     }[]>;
 }
 export interface WorkspaceLike {
-    path: string;
+    id?: string;
+    title?: string;
+    path?: string;
+    defaultEnvironmentId?: string;
+    sessionIds?: readonly string[];
     attachSession(sessionId: string): Promise<void>;
 }
 export interface WorkspaceRegistryLike {
     resolveByPath(path: string): Promise<WorkspaceLike | undefined>;
     create(path: string, title?: string): Promise<WorkspaceLike>;
-    list?(): ReadonlyArray<{
-        path?: string;
-        title?: string;
-    }>;
+    list?(): ReadonlyArray<WorkspaceLike>;
     archivedSessionIds?: readonly string[];
+    environments?: {
+        mainDirectory(id: string): string;
+    };
 }
 export interface AgentPresetsLike {
     readonly defaultId: string;

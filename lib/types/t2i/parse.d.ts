@@ -21,6 +21,8 @@ export declare function parseInline(line: string): InlinePart[];
 export declare function parseTableRow(line: string): string[];
 export type TableAlign = 'left' | 'center' | 'right';
 export type AlertType = 'NOTE' | 'TIP' | 'IMPORTANT' | 'WARNING' | 'CAUTION';
+/** 链接块专用围栏标记；只在出站 md 与 t2i 之间传递，不显示为代码语言。 */
+export declare const LINK_BLOCK_INFO = "ly-link";
 export type BlockElement = {
     kind: 'text';
     content: string;
@@ -52,6 +54,7 @@ export type BlockElement = {
     kind: 'code';
     content: string;
     lang?: string;
+    numbered?: boolean;
 } | {
     kind: 'table';
     header: string[];

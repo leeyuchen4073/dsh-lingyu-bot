@@ -39,7 +39,6 @@ export interface TurnDeps {
     now?(): number;
     schedule?(fn: () => void, ms: number): unknown;
     cancel?(handle: unknown): void;
-    sleep?(ms: number): Promise<void>;
     interimTiming?: {
         pendingFlushMs?: number;
         recallSpacingMs?: number;

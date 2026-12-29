@@ -107,11 +107,15 @@ export interface WorkspaceListResult {
 }
 export interface WorkspaceLike {
     id?: unknown;
-    path?: unknown;
+    path?: string;
+    defaultEnvironmentId?: string;
     sessionIds?: readonly string[];
 }
 export interface WorkspaceRegistryLike {
     list(): readonly WorkspaceLike[];
+    environments?: {
+        mainDirectory(id: string): string;
+    };
 }
 export declare function getSettings(deps?: SettingsDeps, store?: SettingsStore): SettingsSnapshot;
 export declare function validatePatch(patch: unknown): Record<string, unknown>;

@@ -39,6 +39,7 @@ export declare const TRACE_REASONS: {
     readonly inboundReplyLookupFailed: "引用消息查询失败或响应为空，未唤醒机器人";
     readonly inboundReplyAuthorUnknown: "引用消息作者缺失，未唤醒机器人";
     readonly inboundReplyOtherAuthor: "引用消息作者不是机器人，已忽略";
+    readonly inboundReplyCrossChat: "引用消息属于其他聊天，未唤醒机器人";
     readonly inboundSilenced: "静音窗口内，普通消息已忽略";
     readonly inboundEmptyContent: "消息展开后无有效文本内容，已丢弃";
     readonly inboundDedup: "消息在去重窗口内重复投递，已跳过";
@@ -47,6 +48,7 @@ export declare const TRACE_REASONS: {
     readonly quoteInvalidId: "引用消息 ID 无效，已跳过查询";
     readonly quoteEmptyResponse: "引用消息响应为空，已跳过";
     readonly quoteExpandFailed: "引用消息展开失败";
+    readonly quoteCrossChat: "引用消息不属于当前聊天，已拒绝跨聊展开";
     readonly forwardNotExpanded: "合并转发未展开";
     readonly forwardExpansionFailed: "合并转发展开失败";
     readonly mediaResolveFailed: "媒体解析失败，占位符保留原文";

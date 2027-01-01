@@ -102,6 +102,106 @@ export declare const TOOL_SPECS: readonly [{
     readonly memberEnNote: "Allowed actions below";
 }];
 export type ToolSpec = (typeof TOOL_SPECS)[number];
+export declare const BILI_TOOL_SPECS: readonly [{
+    readonly tool: "bili_whoami";
+    readonly key: "biliToolWhoami";
+    readonly label: "查登录态";
+    readonly en: "Check login";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_search";
+    readonly key: "biliToolSearch";
+    readonly label: "搜索";
+    readonly en: "Search";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_recommend";
+    readonly key: "biliToolRecommend";
+    readonly label: "推荐流";
+    readonly en: "Recommendations";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_hot";
+    readonly key: "biliToolHot";
+    readonly label: "热门";
+    readonly en: "Hot";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_rank";
+    readonly key: "biliToolRank";
+    readonly label: "排行";
+    readonly en: "Rank";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_video_info";
+    readonly key: "biliToolVideoInfo";
+    readonly label: "视频详情";
+    readonly en: "Video info";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_subtitle";
+    readonly key: "biliToolSubtitle";
+    readonly label: "字幕";
+    readonly en: "Subtitles";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_comments";
+    readonly key: "biliToolComments";
+    readonly label: "评论";
+    readonly en: "Comments";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_danmaku";
+    readonly key: "biliToolDanmaku";
+    readonly label: "弹幕";
+    readonly en: "Danmaku";
+    readonly defaultOff: true;
+}, {
+    readonly tool: "bili_cover";
+    readonly key: "biliToolCover";
+    readonly label: "封面";
+    readonly en: "Cover";
+    readonly defaultOff: false;
+}, {
+    readonly tool: "bili_frames";
+    readonly key: "biliToolFrames";
+    readonly label: "画面分帧";
+    readonly en: "Video frames";
+    readonly defaultOff: false;
+}];
+export declare const BILI_TOOL_FIELD_KEYS: readonly string[];
+export declare const TIEBA_TOOL_SPECS: readonly [{
+    readonly tool: "tieba_search_forum";
+    readonly key: "tiebaToolSearchForum";
+    readonly label: "搜索贴吧";
+    readonly en: "Search forums";
+}, {
+    readonly tool: "tieba_search_post";
+    readonly key: "tiebaToolSearchPost";
+    readonly label: "搜索帖子";
+    readonly en: "Search posts";
+}, {
+    readonly tool: "tieba_threads";
+    readonly key: "tiebaToolThreads";
+    readonly label: "帖子列表";
+    readonly en: "Thread list";
+}, {
+    readonly tool: "tieba_posts";
+    readonly key: "tiebaToolPosts";
+    readonly label: "帖子详情";
+    readonly en: "Thread posts";
+}, {
+    readonly tool: "tieba_comments";
+    readonly key: "tiebaToolComments";
+    readonly label: "楼中楼";
+    readonly en: "Sub-replies";
+}, {
+    readonly tool: "tieba_add_post";
+    readonly key: "tiebaToolAddPost";
+    readonly label: "回帖";
+    readonly en: "Reply";
+}];
+export declare const TIEBA_TOOL_FIELD_KEYS: readonly string[];
 export interface SettingsFieldText {
     label?: string;
     labelNote?: string;
@@ -130,6 +230,7 @@ export interface SettingsFieldUi extends SettingsFieldText {
     modeKey?: string;
     scanKey?: string;
     asTitle?: boolean;
+    capsule?: boolean;
     passwordInput?: boolean;
     /** 标题小字里的 {count} 取哪个同组字段的当前值 */
     noteCountKey?: string;

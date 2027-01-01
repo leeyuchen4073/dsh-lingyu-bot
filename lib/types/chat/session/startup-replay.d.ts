@@ -1,7 +1,7 @@
 import type { MessageEvent } from '../../onebot/types.js';
 import type { ChatId, SessionLog } from '../types.js';
 export declare const CHAT_SEEN_FILE = "chat-seen.json";
-export declare const REPLAY_LOOKBACK_MS = 30000;
+export declare const REPLAY_LOOKBACK_MS: number;
 export declare const REPLAY_MIN_AGE_MS = 500;
 export declare const REPLAY_MAX_MESSAGES = 20;
 export declare const SEEN_SAVE_DEBOUNCE_MS = 1000;

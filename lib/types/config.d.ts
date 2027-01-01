@@ -1,11 +1,22 @@
 import type Z from '@deepseek-ai/schemastery';
+import { BILI_TOOL_SPECS, TIEBA_TOOL_SPECS } from './settings-meta.js';
 import type { ToolSpec } from './settings-meta.js';
 export type MemberToolConfigKey = ToolSpec['memberKey'];
 export type ToolConfigKey = Exclude<ToolSpec['globalKey'], 'segments.enabled'>;
 type ToolSwitchFields = {
     [K in MemberToolConfigKey | ToolConfigKey]: boolean;
 };
-export interface Config extends ToolSwitchFields {
+type BiliToolConfigKey = (typeof BILI_TOOL_SPECS)[number]['key'];
+type BiliToolSwitchFields = {
+    [K in BiliToolConfigKey]: boolean;
+};
+type TiebaToolConfigKey = (typeof TIEBA_TOOL_SPECS)[number]['key'];
+type TiebaToolSwitchFields = {
+    [K in TiebaToolConfigKey]: boolean;
+};
+export interface Config extends ToolSwitchFields, BiliToolSwitchFields, TiebaToolSwitchFields {
+    biliToolsEnabled: boolean;
+    tiebaToolsEnabled: boolean;
     toolCmd: boolean;
     mode: 'reverse' | 'forward';
     reverseUrl: string;
@@ -157,7 +168,10 @@ export declare const TOOL_SWITCHES: ReadonlyArray<{
     key: string;
     on: boolean;
 }>;
-/** 工具总开关当前是否开启（未配置字段按默认；qq_send_segments 读 segments.enabled）。 */
+/** B站工具当前是否注册：总开关关掉全部不注册；总开关打开时按各工具开关（未配置按工具默认）。 */
+export declare function biliToolEnabledOf(config: Partial<Config>, tool: string): boolean;
+/** 贴吧工具当前是否注册：总开关关掉全部不注册；总开关打开时按各工具开关（未配置按默认开）。 */
+export declare function tiebaToolEnabledOf(config: Partial<Config>, tool: string): boolean;
 export declare function toolEnabledOf(config: Partial<Config>, tool: string): boolean;
 export declare function resolveMediaDir(raw: string): string;
 export declare function resolveAssetDir(raw: string): string;

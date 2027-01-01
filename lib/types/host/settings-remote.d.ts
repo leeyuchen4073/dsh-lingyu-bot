@@ -3,6 +3,8 @@ import type { SettingsFieldText, SettingsGroupMeta, SettingsNoticeMeta } from '.
 import type { AccessibilityState, AccessibilityVerdict } from '../platform/index.js';
 import type { SettingsStore } from '../settings-store.js';
 import type { QqLoginState } from './napcat-login.js';
+import type { BiliState } from '../social/types.js';
+import type { TiebaState } from '../social/types.js';
 export declare const ENTRY_ID = "dsh-lingyu-bot";
 export declare const NAMESPACE = "lingyuSettings";
 export declare const EDIT_FAILED_CODE = "lingyu-settings/edit-failed";
@@ -172,6 +174,13 @@ declare class LingyuSettingsService extends BaseService {
     getNotice(): Promise<unknown>;
     getQqLoginState(): Promise<QqLoginState>;
     refreshQqLoginQrcode(): Promise<QqLoginState>;
+    getBiliState(): Promise<BiliState>;
+    saveBiliCookie(cookie: string): Promise<BiliState>;
+    refreshBiliQrcode(): Promise<BiliState>;
+    logoutBili(): Promise<BiliState>;
+    getTiebaState(): Promise<TiebaState>;
+    saveTiebaCookie(cookie: string): Promise<TiebaState>;
+    logoutTieba(): Promise<TiebaState>;
 }
 export default LingyuSettingsService;
 export { LingyuSettingsService };
